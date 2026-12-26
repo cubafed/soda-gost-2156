@@ -1,0 +1,499 @@
+:root {
+  /* Tactile Uncoated Cardboard 21 PAP & Warm Letterpress Charcoal Palette */
+  --paper: #ece4d5;
+  --paper-light: #f4eee2;
+  --paper-deep: #e2d8c5;
+  --ink: #171412;
+  --ink-muted: #5c554c;
+
+  --charcoal: #151311;
+  --charcoal-alt: #1d1a17;
+  --cream: #f2ebe0;
+  --cream-muted: rgba(242, 235, 224, 0.6);
+
+  --line-paper: rgba(23, 20, 18, 0.16);
+  --line-dark: rgba(242, 235, 224, 0.14);
+
+  /* Authentic GOST 2156-76 Print Inks (Pantone 485C / 116C / 165C) */
+  --soda-red: #d4261e;
+  --soda-yellow: #f5c71a;
+  --soda-orange: #eb641d;
+
+  /* Editorial + Soviet Industrial Typography Stack (Zero AI-Slop Unbounded) */
+  --font-display: 'Oswald', 'Arial Narrow', sans-serif;
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+  scroll-behavior: auto;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  overflow-x: clip;
+  line-height: 1.5;
+}
+
+::selection {
+  background: var(--soda-red);
+  color: var(--paper-light);
+}
+
+/* Global Tactile Cardboard / Offset Paper Grain Overlay */
+.paper-grain-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 900;
+  opacity: 0.052;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 220px 220px;
+}
+
+/* Tactile Paper Surface Helper (Uncoated 21 PAP feel) */
+.paper-surface {
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(rgba(23, 20, 18, 0.035) 1px, transparent 0),
+    linear-gradient(180deg, rgba(255, 252, 245, 0.35) 0%, rgba(214, 201, 180, 0.16) 100%);
+  background-size: 26px 26px, 100% 100%;
+}
+
+/* Typography Roles */
+.t-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.t-display {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: -0.015em;
+}
+
+.t-serif-italic {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: -0.01em;
+}
+
+.t-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+/* Fixed Navigation — Clean Editorial Print Header */
+.site-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 54px;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 40px;
+  background: rgba(236, 228, 213, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(23, 20, 18, 0.16);
+  color: var(--ink);
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.site-nav.nav-dark {
+  background: rgba(21, 19, 17, 0.92);
+  border-bottom-color: rgba(242, 235, 224, 0.14);
+  color: var(--cream);
+}
+
+.site-nav-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: inherit;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.brand-tri-bar {
+  display: inline-flex;
+  flex-direction: column;
+  width: 15px;
+  height: 9px;
+  gap: 1.5px;
+}
+
+.brand-tri-bar span {
+  display: block;
+  width: 100%;
+  height: 2px;
+}
+
+.site-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  list-style: none;
+}
+
+.site-nav-links a {
+  color: inherit;
+  text-decoration: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.8;
+  transition: opacity 0.2s ease;
+}
+
+.site-nav-links a:hover {
+  opacity: 1;
+}
+
+.site-nav-tools {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.nav-tool-btn {
+  background: none;
+  border: none;
+  color: inherit;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  opacity: 0.84;
+  transition: opacity 0.2s ease;
+}
+
+.nav-tool-btn:hover {
+  opacity: 1;
+}
+
+/* Swiss Layout Shell */
+.wrap {
+  width: 100%;
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+
+.grid-swiss {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 32px;
+  row-gap: 32px;
+}
+
+.hairline-t {
+  border-top: 1px solid var(--line-paper);
+}
+
+.hairline-b {
+  border-bottom: 1px solid var(--line-paper);
+}
+
+/* Authentic Rounded Concentric Triple Frame (Exact Pack Geometry: Red -> Yellow -> Orange) */
+.pack-triple-frame {
+  background: var(--soda-red);
+  padding: 5px;
+  border-radius: 14px;
+}
+
+.pack-triple-frame-mid {
+  background: var(--soda-yellow);
+  padding: 5px;
+  border-radius: 10px;
+}
+
+.pack-triple-frame-inner {
+  background: var(--paper-light);
+  border: 2px solid var(--soda-orange);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+/* Tactile Editorial Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 24px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn-dark {
+  background: var(--ink);
+  color: var(--paper-light);
+  border: 1px solid var(--ink);
+}
+
+.btn-dark:hover {
+  background: var(--soda-red);
+  border-color: var(--soda-red);
+  color: #ffffff;
+}
+
+.btn-red {
+  background: var(--soda-red);
+  color: #ffffff;
+  border: 1px solid var(--soda-red);
+}
+
+.btn-red:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--soda-yellow);
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid rgba(23, 20, 18, 0.34);
+}
+
+.btn-outline:hover {
+  border-color: var(--ink);
+  background: rgba(23, 20, 18, 0.05);
+}
+
+.btn-light {
+  background: var(--cream);
+  color: var(--ink);
+  border: 1px solid var(--cream);
+}
+
+.btn-light:hover {
+  background: var(--soda-red);
+  border-color: var(--soda-red);
+  color: #ffffff;
+}
+
+.btn-outline-light {
+  background: transparent;
+  color: var(--cream);
+  border: 1px solid rgba(242, 235, 224, 0.32);
+}
+
+.btn-outline-light:hover {
+  border-color: var(--cream);
+  background: rgba(242, 235, 224, 0.08);
+}
+
+/* Precision Range Slider */
+.te-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 1px;
+  background: rgba(23, 20, 18, 0.32);
+  outline: none;
+  cursor: pointer;
+}
+
+.te-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--soda-red);
+  border: 2px solid var(--paper-light);
+  box-shadow: 0 0 0 1px var(--ink);
+  cursor: ew-resize;
+  transition: transform 0.15s ease;
+}
+
+.te-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.22);
+}
+
+/* Print Registration Crosshair */
+.reg-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1;
+  opacity: 0.45;
+  user-select: none;
+}
+
+/* Archive Monograph Catalog Layout */
+.catalog-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+  gap: 48px;
+  align-items: start;
+}
+
+.catalog-row {
+  border-bottom: 1px solid rgba(23, 20, 18, 0.18);
+  transition: background 0.2s ease;
+}
+
+.catalog-row-btn {
+  width: 100%;
+  background: none;
+  border: none;
+  color: inherit;
+  text-align: left;
+  padding: 20px 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  cursor: pointer;
+}
+
+/* Die-Cut Footer Barcode Plate */
+.barcode-plate {
+  position: relative;
+  background: #f7f2e8;
+  padding: 16px 20px 12px;
+  overflow: hidden;
+  cursor: crosshair;
+  border: 1px solid rgba(23, 20, 18, 0.22);
+}
+
+.barcode-laser-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: #d4261e;
+  box-shadow: 0 0 12px 2px rgba(212, 38, 30, 0.8);
+  top: -8px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.barcode-plate.scanning .barcode-laser-line {
+  animation: sweepLaser 0.7s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes sweepLaser {
+  0% {
+    top: 4%;
+    opacity: 1;
+  }
+  85% {
+    top: 94%;
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+/* Smooth reveal helper */
+.fade-in-up {
+  animation: fadeInUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Rubber GOST stamp slam animation */
+.stamp-pop {
+  animation: stampPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes stampPop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.1) rotate(-18deg);
+  }
+  70% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.95) rotate(-8deg);
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 1024px) {
+  .site-nav {
+    padding: 0 20px;
+  }
+  .site-nav-links {
+    display: none;
+  }
+  .wrap {
+    padding: 0 20px;
+  }
+  .grid-swiss {
+    column-gap: 16px;
+    row-gap: 24px;
+  }
+  .span-mobile-12 {
+    grid-column: 1 / -1 !important;
+  }
+  .catalog-split {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+}
