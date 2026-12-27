@@ -104,12 +104,12 @@ export const HeroCinemaSection: React.FC<HeroCinemaSectionProps> = ({ onJumpToAn
           background: '#161513',
         }}
       >
-        {/* Crisp 120-Frame Scroll-Driven Cycles Sequence (Original Choreography!) */}
+        {/* Tack-Sharp 96-Frame Full HD 1920x1080 Scroll-Driven Cycles Sequence (Original Choreography!) */}
         <CrispScrollCanvas
-          basePath={assetUrl('/seq/hero_120/frame_')}
-          frameCount={120}
+          basePath={assetUrl('/seq/hero_96_hd/frame_')}
+          frameCount={96}
           progressRef={progressRef}
-          fallbackImage={assetUrl('/seq/hero_120/frame_0001.webp')}
+          fallbackImage={assetUrl('/seq/hero_96_hd/frame_0001.webp')}
           responsiveness={0.38}
         />
 
@@ -117,7 +117,7 @@ export const HeroCinemaSection: React.FC<HeroCinemaSectionProps> = ({ onJumpToAn
         <video
           ref={flapVideoRef}
           src={assetUrl('/video/hero-flap.mp4')}
-          poster={assetUrl('/seq/hero_120/frame_0001.webp')}
+          poster={assetUrl('/seq/hero_96_hd/frame_0001.webp')}
           muted
           playsInline
           preload="none"
@@ -189,7 +189,7 @@ export const HeroCinemaSection: React.FC<HeroCinemaSectionProps> = ({ onJumpToAn
               padding: '6px 12px',
             }}
           >
-            СКРОЛЛ УПРАВЛЯЕТ КАМЕРОЙ · CYCLES 120 КАДРОВ
+            СКРОЛЛ УПРАВЛЯЕТ КАМЕРОЙ · CYCLES FULL HD 1920×1080
           </span>
         </div>
 

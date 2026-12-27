@@ -5,9 +5,9 @@ import { soundEngine } from '../../utils/soundEngine';
 
 export type MerchModelId = 'hoodie' | 'mug' | 'tin' | 'tote';
 
-const TOTAL_FRAMES = 60;
+const TOTAL_FRAMES = 36;
 
-// Photorealistic Blender 5.3.1 Cycles Metal GPU 360° Turntable Sequences + Macro Detail Focus Points
+// Photorealistic Blender 5.3.1 Cycles Metal GPU 1024x1024 HD 360° Turntable Sequences + Macro Detail Focus Points
 const MERCH_CYCLES_CFG: Record<
   MerchModelId,
   {
@@ -19,28 +19,28 @@ const MERCH_CYCLES_CFG: Record<
   }
 > = {
   hoodie: {
-    seqPrefix: '/seq/merch_hoodie_60/frame_',
+    seqPrefix: '/seq/merch_hoodie_36/frame_',
     detailLabel: 'Приблизить вышивку',
     detailFrame: 0,
     detailOrigin: '56% 42%',
     detailScale: 2.35,
   },
   mug: {
-    seqPrefix: '/seq/merch_mug_60/frame_',
+    seqPrefix: '/seq/merch_mug_36/frame_',
     detailLabel: 'Приблизить мерник и ложку',
     detailFrame: 0,
     detailOrigin: '45% 48%',
     detailScale: 2.05,
   },
   tin: {
-    seqPrefix: '/seq/merch_tin_60/frame_',
+    seqPrefix: '/seq/merch_tin_36/frame_',
     detailLabel: 'Приблизить пачку и тиснение',
     detailFrame: 0,
     detailOrigin: '44% 38%',
     detailScale: 2.1,
   },
   tote: {
-    seqPrefix: '/seq/merch_tote_60/frame_',
+    seqPrefix: '/seq/merch_tote_36/frame_',
     detailLabel: 'Приблизить пачку и ярлык',
     detailFrame: 0,
     detailOrigin: '48% 46%',

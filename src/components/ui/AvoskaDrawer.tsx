@@ -32,7 +32,7 @@ const QUICK_PICKS: QuickPick[] = [
     price: 7900,
     weightG: 720,
     defaultSize: 'L',
-    image: assetUrl('/seq/merch_hoodie_60/frame_0001.webp'),
+    image: assetUrl('/seq/merch_hoodie_36/frame_0001.webp'),
   },
   {
     id: 'mug',
@@ -40,7 +40,7 @@ const QUICK_PICKS: QuickPick[] = [
     subtitle: 'Твёрдый фарфор 350 мл',
     price: 1650,
     weightG: 340,
-    image: assetUrl('/seq/merch_mug_60/frame_0001.webp'),
+    image: assetUrl('/seq/merch_mug_36/frame_0001.webp'),
   },
   {
     id: 'tin',
@@ -48,7 +48,7 @@ const QUICK_PICKS: QuickPick[] = [
     subtitle: 'Шлифованная сталь · эмаль',
     price: 1976,
     weightG: 290,
-    image: assetUrl('/seq/merch_tin_60/frame_0001.webp'),
+    image: assetUrl('/seq/merch_tin_36/frame_0001.webp'),
   },
   {
     id: 'tote',
@@ -56,7 +56,7 @@ const QUICK_PICKS: QuickPick[] = [
     subtitle: 'Канвас 420 г/м² · стропы',
     price: 2400,
     weightG: 310,
-    image: assetUrl('/seq/merch_tote_60/frame_0001.webp'),
+    image: assetUrl('/seq/merch_tote_36/frame_0001.webp'),
   },
 ];
 

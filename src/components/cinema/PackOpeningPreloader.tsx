@@ -31,7 +31,7 @@ export const PackOpeningPreloader: React.FC<PackOpeningPreloaderProps> = ({ onDo
   useEffect(() => {
     // Preload Hero Frame 1 right behind the preloader so dissolve lands on a razor-sharp frame
     const img = new Image();
-    img.src = assetUrl('/seq/hero_120/frame_0001.webp');
+    img.src = assetUrl('/seq/hero_96_hd/frame_0001.webp');
 
     const v = videoRef.current;
     if (v) {
