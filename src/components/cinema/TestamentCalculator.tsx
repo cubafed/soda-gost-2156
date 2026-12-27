@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
+import { assetUrl } from '../../utils/assetUrl';
 import { calculateSodaLongevity, PassportResult } from '../../utils/passportCanvas';
 import { soundEngine } from '../../utils/soundEngine';
 
@@ -7,8 +8,18 @@ interface TestamentCalculatorProps {
   onOpenModal: (res: PassportResult) => void;
 }
 
-const SCALE_MARKS = [2026, 2035, 2045, 2055, 2065, 2075, 2085, 2099];
-const GRAM_TICKS = [500, 400, 300, 200, 100, 0];
+const ORIGIN_OPTIONS = [
+  { id: 'bought', label: 'Купил сам' },
+  { id: 'prev_tenants', label: 'От жильцов' },
+  { id: 'grandma', label: 'От бабушки' },
+  { id: 'eternal', label: 'Была всегда' },
+] as const;
+
+const STORAGE_OPTIONS = [
+  { id: 'buckwheat', label: 'За гречкой' },
+  { id: 'sink', label: 'Под мойкой' },
+  { id: 'fridge', label: 'Холодильник' },
+] as const;
 
 export const TestamentCalculator: React.FC<TestamentCalculatorProps> = ({ onOpenModal }) => {
   const [origin, setOrigin] = useState<'bought' | 'prev_tenants' | 'grandma' | 'eternal'>('grandma');
@@ -27,540 +38,483 @@ export const TestamentCalculator: React.FC<TestamentCalculatorProps> = ({ onOpen
     [origin, bakes, storage, remaining]
   );
 
-  const yearDigits = String(result.endYear).split('');
   const phonesSurvived = Math.max(2, Math.round(result.yearsLeft / 3.5));
   const renovationsSurvived = Math.max(1, Math.round(result.yearsLeft / 12));
   const mortgagesSurvived = Math.max(1, Math.round(result.yearsLeft / 20));
-
   const timelineSpan = Math.min(100, Math.max(2, ((result.endYear - 2026) / (2099 - 2026)) * 100));
-
-  const handlePackGauge = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const relY = 1 - (e.clientY - rect.top) / rect.height;
-    const pct = Math.max(10, Math.min(100, Math.round((relY * 100) / 5) * 5));
-    soundEngine.playCrystalPour();
-    setRemaining(pct);
-  };
+  const remainingGrams = Math.round(remaining * 5);
 
   return (
     <section
       id="calculator"
       data-surface="dark"
       style={{
-        background: 'linear-gradient(180deg, #1E1A17 0%, #171412 52%, #1D1815 100%)',
-        color: '#F4EEE2',
-        padding: '104px 0 96px',
+        background: '#050504',
+        color: '#F4EFE4',
+        padding: '92px 0 96px',
         position: 'relative',
         overflow: 'hidden',
       }}
     >
-      {/* Vivid Warm Ambient Refraction Backdrop + Subtle Diagonal GOST Light Bands
-          (so the curved Snell's-Law Liquid Glass panel edges visibly bend & shimmer light!) */}
+      {/* Real Blender Cycles 1920x1080 Dark-Studio Photograph of the Authentic «Сода пищевая» Pack
+          Anchored cleanly to bottom-left so pure black studio void sits above the pack for the headline */}
       <div
         aria-hidden="true"
         style={{
           position: 'absolute',
           inset: 0,
-          backgroundImage:
-            'repeating-linear-gradient(-24deg, rgba(245,197,24,0.045) 0 2px, transparent 2px 58px)',
+          backgroundColor: '#050504',
+          backgroundImage: `url(${assetUrl('/images/otk_backdrop.webp')})`,
+          backgroundSize: 'min(100%, 1520px) auto',
+          backgroundPosition: 'left bottom',
+          backgroundRepeat: 'no-repeat',
           pointerEvents: 'none',
         }}
       />
+
+      {/* Subtle top & bottom edge feathering so section melts seamlessly into neighbors */}
       <div
         aria-hidden="true"
         style={{
           position: 'absolute',
-          width: 740,
-          height: 740,
-          borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(214,40,30,0.58) 0%, transparent 66%)',
-          top: '2%',
-          left: '2%',
-          filter: 'blur(72px)',
-          pointerEvents: 'none',
-        }}
-      />
-      <div
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          width: 780,
-          height: 780,
-          borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(245,197,24,0.42) 0%, transparent 66%)',
-          bottom: '-6%',
-          right: '0%',
-          filter: 'blur(80px)',
-          pointerEvents: 'none',
-        }}
-      />
-      <div
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          width: 520,
-          height: 520,
-          borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(232,111,31,0.34) 0%, transparent 68%)',
-          top: '38%',
-          left: '44%',
-          filter: 'blur(70px)',
+          inset: 0,
+          background:
+            'linear-gradient(180deg, rgba(5,5,4,0.92) 0%, rgba(5,5,4,0.0) 20%, rgba(5,5,4,0.0) 86%, rgba(5,5,4,0.88) 100%)',
           pointerEvents: 'none',
         }}
       />
 
       <div className="wrap" style={{ position: 'relative', zIndex: 2 }}>
-        {/* Header + Floating Liquid Glass OTK Conclusion Badge */}
+        {/* Clean Top Header Row sitting strictly in pure obsidian void ABOVE the 3D pack */}
         <div
           style={{
-            display: 'grid',
-            gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 0.65fr)',
-            gap: 28,
-            alignItems: 'end',
-            marginBottom: 38,
-          }}
-          className="showcase-chapter-grid"
-        >
-          <h2
-            className="t-display"
-            style={{
-              fontSize: 'clamp(36px, 4.8vw, 64px)',
-              lineHeight: 0.96,
-            }}
-          >
-            Когда она{' '}
-            <span className="t-soda-italic" style={{ color: '#F5C518' }}>
-              вообще закончится?
-            </span>
-          </h2>
-
-          <div className="liquid-glass-panel" style={{ borderRadius: 20, padding: '14px 18px' }}>
-            <div className="t-mono" style={{ fontSize: 10, color: '#F5C518', letterSpacing: '0.1em', marginBottom: 4 }}>
-              ЗАКЛЮЧЕНИЕ ОТК · БСК-76
-            </div>
-            <div style={{ fontSize: 14.5, fontWeight: 700, color: '#F4EEE2', lineHeight: 1.3 }}>
-              {result.statusTitle}
-            </div>
-            <div className="t-mono" style={{ fontSize: 10, color: 'rgba(244,238,226,0.52)', marginTop: 4 }}>
-              ГОСТ 2156-76 · АКТ {result.serialCode}
-            </div>
-          </div>
-        </div>
-
-        {/* Centerpiece: Crystal Apple Liquid Glass Split-Flap Instrument Casing */}
-        <div
-          className="liquid-glass-panel"
-          style={{
-            maxWidth: 800,
-            margin: '0 auto 24px',
-            padding: '24px 26px 20px',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'flex-end',
+            gap: 24,
+            flexWrap: 'wrap',
+            marginBottom: 34,
           }}
         >
-          <div
-            className="t-mono"
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              fontSize: 10,
-              color: 'rgba(244,238,226,0.52)',
-              marginBottom: 16,
-              padding: '0 4px',
-            }}
-          >
-            <span>ПРИБОР ПРОГНОЗА ИСЧЕРПАНИЯ · ГОД</span>
-            <span>ШКАЛА 2026—2099</span>
-          </div>
-
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-              gap: 'clamp(10px, 1.5vw, 18px)',
-            }}
-          >
-            {yearDigits.map((digit, idx) => (
-              <div
-                key={`${idx}-${digit}`}
-                className="split-flap-tile"
-                style={{
-                  position: 'relative',
-                  aspectRatio: '0.84 / 1',
-                  background:
-                    'linear-gradient(180deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.03) 49.5%, rgba(0,0,0,0.32) 50.5%, rgba(255,255,255,0.05) 100%)',
-                  border: '1px solid rgba(255,255,255,0.2)',
-                  borderRadius: 18,
-                  boxShadow:
-                    'inset 0 1.5px 1px rgba(255,255,255,0.36), inset 0 -1px 1px rgba(255,255,255,0.08)',
-                  display: 'grid',
-                  placeItems: 'center',
-                  overflow: 'hidden',
-                }}
-              >
-                <span
-                  className="t-tech"
-                  style={{
-                    fontSize: 'clamp(58px, 9.2vw, 124px)',
-                    fontWeight: 700,
-                    lineHeight: 1,
-                    color: idx >= 2 ? '#F5C518' : '#F4EEE2',
-                    textShadow: idx >= 2 ? '0 0 28px rgba(245,197,24,0.28)' : 'none',
-                  }}
-                >
-                  {digit}
-                </span>
-                <div
-                  aria-hidden="true"
-                  style={{
-                    position: 'absolute',
-                    left: 8,
-                    right: 8,
-                    top: '50%',
-                    height: 1.5,
-                    background: 'rgba(255,255,255,0.16)',
-                    transform: 'translateY(-50%)',
-                  }}
-                />
-              </div>
-            ))}
-          </div>
-
-          {/* Luminous Liquid Glass Timeline Scale */}
-          <div style={{ marginTop: 22, padding: '0 4px' }}>
-            <div
-              style={{
-                position: 'relative',
-                height: 22,
-                borderBottom: '1px solid rgba(255,255,255,0.22)',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'flex-end',
-              }}
-            >
-              {Array.from({ length: 29 }).map((_, i) => (
-                <span
-                  key={i}
-                  style={{
-                    width: 1,
-                    height: i % 4 === 0 ? 12 : 6,
-                    background: i % 4 === 0 ? 'rgba(255,255,255,0.52)' : 'rgba(255,255,255,0.18)',
-                  }}
-                />
-              ))}
-              <div
-                style={{
-                  position: 'absolute',
-                  left: `${timelineSpan}%`,
-                  bottom: -3,
-                  width: 4,
-                  height: 24,
-                  borderRadius: 99,
-                  background: '#F5C518',
-                  boxShadow: '0 0 14px rgba(245,197,24,0.85)',
-                  transform: 'translateX(-50%)',
-                  transition: 'left 0.32s cubic-bezier(0.16, 1, 0.3, 1)',
-                }}
-              />
-            </div>
+          <div>
             <div
               className="t-mono"
               style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                fontSize: 9.5,
-                color: 'rgba(244,238,226,0.48)',
-                marginTop: 6,
+                fontSize: 11,
+                letterSpacing: '0.13em',
+                color: 'rgba(244, 239, 228, 0.54)',
+                marginBottom: 10,
               }}
             >
-              {SCALE_MARKS.map((yr) => (
-                <span key={yr}>{yr}</span>
-              ))}
+              ПРОГНОЗ ОТК · ГОСТ 2156-76
+            </div>
+
+            <h2
+              className="t-display"
+              style={{
+                fontSize: 'clamp(32px, 4vw, 52px)',
+                lineHeight: 0.98,
+                color: '#F4EFE4',
+              }}
+            >
+              Когда закончится ваша пачка?
+            </h2>
+          </div>
+
+          <div style={{ textAlign: 'right' }}>
+            <div
+              className="t-mono"
+              style={{
+                fontSize: 10.5,
+                letterSpacing: '0.1em',
+                color: '#F5C518',
+                marginBottom: 4,
+              }}
+            >
+              АКТ {result.serialCode}
+            </div>
+            <div
+              style={{
+                fontSize: 14.5,
+                fontWeight: 600,
+                color: 'rgba(244, 239, 228, 0.86)',
+              }}
+            >
+              {result.statusTitle}
             </div>
           </div>
         </div>
 
-        {/* 3-Cell Floating Liquid Glass Survival Bar */}
         <div
-          className="liquid-glass-panel"
+          className="otk-editorial-grid"
           style={{
-            maxWidth: 800,
-            margin: '0 auto 24px',
-            borderRadius: 20,
             display: 'grid',
-            gridTemplateColumns: 'repeat(3, 1fr)',
+            gridTemplateColumns: 'minmax(0, 0.92fr) minmax(0, 1.08fr)',
+            gap: 'clamp(32px, 5vw, 72px)',
+            alignItems: 'center',
+            minHeight: 'min(64vh, 580px)',
           }}
         >
-          {[
-            [phonesSurvived, 'СМАРТФОНОВ ПЕРЕЖИВЁТ'],
-            [renovationsSurvived, 'РЕМОНТА КУХНИ'],
-            [mortgagesSurvived, 'ИПОТЕКИ ЗАКРОЕТ'],
-          ].map(([num, label], idx) => (
-            <div
-              key={String(label)}
-              style={{
-                padding: '14px 18px',
-                borderRight: idx < 2 ? '1px solid rgba(255,255,255,0.12)' : 'none',
-                display: 'flex',
-                alignItems: 'baseline',
-                justifyContent: 'space-between',
-                gap: 10,
-              }}
-            >
-              <span className="t-mono" style={{ fontSize: 10, color: 'rgba(244,238,226,0.58)' }}>
-                {label}
-              </span>
-              <span className="t-tech" style={{ fontSize: 22, fontWeight: 700, color: '#F5C518' }}>
-                {num}×
-              </span>
-            </div>
-          ))}
-        </div>
+          {/* LEFT COLUMN: 100% Clean Unobstructed Studio Window for the Real 3D «Сода пищевая» Pack */}
+          <div aria-hidden="true" style={{ minHeight: 360 }} />
 
-        {/* Unified Crystal Apple Liquid Glass Control Console */}
-        <div
-          className="otk-console-grid liquid-glass-panel"
-          style={{
-            background:
-              'linear-gradient(155deg, rgba(255,255,255,0.075) 0%, rgba(255,255,255,0.025) 60%, rgba(255,255,255,0.055) 100%)',
-          }}
-        >
-          {/* Col 1: Physical Pack Silhouette with 500g..0g Scale */}
+          {/* RIGHT COLUMN: ONE SINGLE CLEAN APPLE iOS 26 LIQUID GLASS PANEL (ZERO nested glass boxes!) */}
           <div
+            className="liquid-glass-panel"
             style={{
-              padding: '24px 18px',
-              borderRight: '1px solid rgba(255,255,255,0.12)',
+              borderRadius: 28,
+              background:
+                'linear-gradient(155deg, rgba(22, 20, 19, 0.56) 0%, rgba(14, 13, 12, 0.44) 55%, rgba(20, 18, 17, 0.52) 100%)',
+              padding: 'clamp(26px, 3vw, 40px)',
               display: 'flex',
               flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 10,
+              justifyContent: 'space-between',
+              gap: 28,
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'stretch', gap: 10 }}>
+            {/* 1. Architectural Year Readout + Hairline Scale */}
+            <div>
               <div
-                className="t-mono"
                 style={{
                   display: 'flex',
-                  flexDirection: 'column',
+                  alignItems: 'baseline',
                   justifyContent: 'space-between',
-                  fontSize: 9,
-                  color: 'rgba(244,238,226,0.48)',
-                  textAlign: 'right',
-                  padding: '2px 0',
+                  gap: 16,
+                  flexWrap: 'wrap',
                 }}
               >
-                {GRAM_TICKS.map((g) => (
-                  <span key={g}>{g}г—</span>
-                ))}
+                <div style={{ display: 'flex', alignItems: 'baseline', gap: 14 }}>
+                  <span
+                    className="t-wide"
+                    style={{
+                      fontSize: 'clamp(64px, 6.8vw, 102px)',
+                      fontVariationSettings: "'wdth' 126, 'wght' 900, 'opsz' 144",
+                      lineHeight: 0.9,
+                      letterSpacing: '-0.035em',
+                      color: '#F4EFE4',
+                    }}
+                  >
+                    {result.endYear}
+                  </span>
+                  <span
+                    className="t-mono"
+                    style={{
+                      fontSize: 12,
+                      color: 'rgba(244, 239, 228, 0.48)',
+                      letterSpacing: '0.08em',
+                    }}
+                  >
+                    ГОД
+                  </span>
+                </div>
+
+                <div
+                  className="t-mono"
+                  style={{
+                    fontSize: 12,
+                    color: '#F5C518',
+                    letterSpacing: '0.06em',
+                  }}
+                >
+                  ЕЩЁ ~{result.yearsLeft} ЛЕТ
+                </div>
               </div>
 
-              <div
-                onClick={handlePackGauge}
-                title="Кликните, чтобы отсыпать соду"
-                style={{
-                  position: 'relative',
-                  width: 92,
-                  height: 142,
-                  borderRadius: 12,
-                  border: '2px solid rgba(214,40,30,0.9)',
-                  padding: 3,
-                  cursor: 'ns-resize',
-                  background: 'rgba(0,0,0,0.38)',
-                }}
-              >
+              {/* Single Hairline Timeline Bar */}
+              <div style={{ marginTop: 20 }}>
                 <div
                   style={{
                     position: 'relative',
-                    width: '100%',
-                    height: '100%',
-                    borderRadius: 8,
-                    border: '1.5px solid rgba(245,197,24,0.9)',
-                    overflow: 'hidden',
-                    display: 'flex',
-                    alignItems: 'flex-end',
+                    height: 2,
+                    background: 'rgba(255, 255, 255, 0.14)',
+                    borderRadius: 2,
                   }}
                 >
                   <div
                     style={{
-                      width: '100%',
-                      height: `${remaining}%`,
-                      background: 'linear-gradient(180deg, #F7F2E8 0%, #DFD5C3 100%)',
-                      transition: 'height 0.22s cubic-bezier(0.16, 1, 0.3, 1)',
+                      position: 'absolute',
+                      left: 0,
+                      top: 0,
+                      bottom: 0,
+                      width: `${timelineSpan}%`,
+                      background: 'linear-gradient(90deg, rgba(244,239,228,0.45) 0%, #F5C518 100%)',
+                      borderRadius: 2,
+                      transition: 'width 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
                     }}
                   />
-                  <span
-                    className="t-tech"
+                  <div
                     style={{
                       position: 'absolute',
-                      inset: 0,
-                      display: 'grid',
-                      placeItems: 'center',
-                      fontSize: 14,
-                      fontWeight: 700,
-                      color: remaining > 48 ? '#181412' : '#F4EEE2',
-                      pointerEvents: 'none',
+                      left: `${timelineSpan}%`,
+                      top: '50%',
+                      width: 10,
+                      height: 10,
+                      borderRadius: '50%',
+                      background: '#F5C518',
+                      boxShadow: '0 0 12px rgba(245, 197, 24, 0.65)',
+                      transform: 'translate(-50%, -50%)',
+                      transition: 'left 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
                     }}
-                  >
-                    {Math.round(remaining * 5)}г
-                  </span>
+                  />
+                </div>
+                <div
+                  className="t-mono"
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    fontSize: 10,
+                    color: 'rgba(244, 239, 228, 0.42)',
+                    marginTop: 8,
+                  }}
+                >
+                  <span>2026</span>
+                  <span>2050</span>
+                  <span>2075</span>
+                  <span>2099</span>
                 </div>
               </div>
-            </div>
-            <span className="t-mono" style={{ fontSize: 9.5, color: 'rgba(244,238,226,0.52)' }}>
-              ОСТАТОК {remaining}% · КЛИК ПО ПАЧКЕ
-            </span>
-          </div>
 
-          {/* Col 2: Apple Liquid Glass Segmented Pill Switches + Fader */}
-          <div style={{ padding: '24px 26px', display: 'flex', flexDirection: 'column', gap: 18, justifyContent: 'center' }}>
-            <div>
-              <div className="t-mono" style={{ fontSize: 10, color: 'rgba(244,238,226,0.52)', marginBottom: 8 }}>
-                ПРОИСХОЖДЕНИЕ ПАЧКИ
-              </div>
+              {/* Flat 3-Metric Strip (NO extra box — just clean typography separated by hairline rule) */}
               <div
-                className="liquid-glass-pill"
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-                  padding: 4,
-                  gap: 4,
-                }}
-              >
-                {[
-                  { id: 'bought', l: 'Купил сам' },
-                  { id: 'prev_tenants', l: 'От жильцов' },
-                  { id: 'grandma', l: 'От бабушки' },
-                  { id: 'eternal', l: 'Была всегда' },
-                ].map((o) => {
-                  const active = origin === o.id;
-                  return (
-                    <button
-                      key={o.id}
-                      onClick={() => {
-                        soundEngine.playToggleClick();
-                        setOrigin(o.id as typeof origin);
-                      }}
-                      className={`liquid-chip ${active ? 'is-active' : ''}`}
-                      style={{
-                        justifyContent: 'center',
-                        padding: '9px 6px',
-                        fontFamily: 'var(--font-sans)',
-                        textTransform: 'none',
-                        letterSpacing: 0,
-                        fontSize: 12.5,
-                        fontWeight: active ? 700 : 500,
-                      }}
-                    >
-                      {o.l}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div>
-              <div className="t-mono" style={{ fontSize: 10, color: 'rgba(244,238,226,0.52)', marginBottom: 8 }}>
-                МЕСТО ХРАНЕНИЯ
-              </div>
-              <div
-                className="liquid-glass-pill"
                 style={{
                   display: 'grid',
                   gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-                  padding: 4,
-                  gap: 4,
+                  gap: 16,
+                  marginTop: 22,
+                  paddingTop: 18,
+                  borderTop: '1px solid rgba(255, 255, 255, 0.10)',
                 }}
               >
                 {[
-                  { id: 'buckwheat', l: 'За гречкой' },
-                  { id: 'sink', l: 'Под мойкой' },
-                  { id: 'fridge', l: 'Холодильник' },
-                ].map((o) => {
-                  const active = storage === o.id;
-                  return (
-                    <button
-                      key={o.id}
-                      onClick={() => {
-                        soundEngine.playToggleClick();
-                        setStorage(o.id as typeof storage);
-                      }}
-                      className={`liquid-chip ${active ? 'is-active' : ''}`}
+                  [`${phonesSurvived}×`, 'смартфонов переживёт'],
+                  [`${renovationsSurvived}×`, 'ремонта кухни'],
+                  [`${mortgagesSurvived}×`, 'ипотеки закроет'],
+                ].map(([val, label]) => (
+                  <div key={label}>
+                    <div
+                      className="t-wide"
                       style={{
-                        justifyContent: 'center',
-                        padding: '9px 6px',
-                        fontFamily: 'var(--font-sans)',
-                        textTransform: 'none',
-                        letterSpacing: 0,
-                        fontSize: 12.5,
-                        fontWeight: active ? 700 : 500,
+                        fontSize: 22,
+                        fontVariationSettings: "'wdth' 125, 'wght' 800",
+                        color: '#F4EFE4',
+                        lineHeight: 1.1,
                       }}
                     >
-                      {o.l}
-                    </button>
-                  );
-                })}
+                      {val}
+                    </div>
+                    <div style={{ fontSize: 12, color: 'rgba(244, 239, 228, 0.52)', marginTop: 4 }}>
+                      {label}
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
 
-            <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10 }}>
-                <span className="t-mono" style={{ fontSize: 10, color: 'rgba(244,238,226,0.52)' }}>
-                  ИНТЕНСИВНОСТЬ ВЫПЕЧКИ
-                </span>
-                <span className="t-tech" style={{ fontSize: 13, fontWeight: 700, color: '#F5C518' }}>
-                  {bakes === 0 ? '0× (ТОЛЬКО ДОСТАВКА)' : `${bakes} РАЗ / ГОД`}
-                </span>
-              </div>
-              <input
-                type="range"
-                min={0}
-                max={45}
-                value={bakes}
-                onChange={(e) => {
-                  setBakes(Number(e.target.value));
-                  soundEngine.playToggleClick();
-                }}
-                className="otk-fader"
-              />
-            </div>
-          </div>
-
-          {/* Col 3: Liquid Glass Passport Issue Coupon */}
-          <div
-            style={{
-              borderLeft: '1px solid rgba(255,255,255,0.12)',
-              padding: '24px 22px',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
-              gap: 16,
-            }}
-          >
-            <div>
-              <div className="t-mono" style={{ fontSize: 9.5, color: '#F5C518', letterSpacing: '0.09em' }}>
-                ТАЛОН ВЫДАЧИ · СЕРИЯ 76
-              </div>
-              <div style={{ fontSize: 13.5, color: 'rgba(244,238,226,0.82)', marginTop: 6, lineHeight: 1.48 }}>
-                Именной паспорт вашей пачки в формате 1080×1920 для Stories.
-              </div>
-            </div>
-
-            <button
-              className="btn btn-red"
+            {/* 2. Clean Minimal Controls (Inside the SAME single glass panel!) */}
+            <div
               style={{
-                width: '100%',
-                padding: '15px 14px',
-                borderRadius: 9999,
-                boxShadow:
-                  '0 8px 26px rgba(214,40,30,0.42), inset 0 1.5px 1px rgba(255,255,255,0.45)',
-              }}
-              onClick={() => {
-                soundEngine.playRubberStamp();
-                onOpenModal(result);
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 20,
+                paddingTop: 22,
+                borderTop: '1px solid rgba(255, 255, 255, 0.10)',
               }}
             >
-              Выдать паспорт
-              <ArrowUpRight size={14} />
-            </button>
+              {/* Remaining Grams — sleek minimal slider replacing ugly 2D Paint rectangle */}
+              <div>
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'baseline',
+                    marginBottom: 10,
+                  }}
+                >
+                  <span className="t-mono" style={{ fontSize: 10.5, color: 'rgba(244,239,228,0.56)', letterSpacing: '0.08em' }}>
+                    ОСТАТОК В ПАЧКЕ
+                  </span>
+                  <span className="t-mono" style={{ fontSize: 12, color: '#F4EFE4' }}>
+                    {remainingGrams} г <span style={{ color: 'rgba(244,239,228,0.45)' }}>/ 500 г ({remaining}%)</span>
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={10}
+                  max={100}
+                  step={5}
+                  value={remaining}
+                  onChange={(e) => {
+                    soundEngine.playCrystalPour();
+                    setRemaining(Number(e.target.value));
+                  }}
+                  className="otk-clean-range"
+                  aria-label="Остаток соды в пачке"
+                />
+              </div>
+
+              {/* Origin — clean Apple-style flat segmented track */}
+              <div>
+                <div
+                  className="t-mono"
+                  style={{ fontSize: 10.5, color: 'rgba(244,239,228,0.56)', letterSpacing: '0.08em', marginBottom: 8 }}
+                >
+                  ПРОИСХОЖДЕНИЕ
+                </div>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+                    gap: 4,
+                    padding: 4,
+                    borderRadius: 12,
+                    background: 'rgba(255, 255, 255, 0.05)',
+                    border: '1px solid rgba(255, 255, 255, 0.08)',
+                  }}
+                >
+                  {ORIGIN_OPTIONS.map((opt) => {
+                    const active = origin === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        onClick={() => {
+                          soundEngine.playToggleClick();
+                          setOrigin(opt.id);
+                        }}
+                        style={{
+                          padding: '9px 6px',
+                          borderRadius: 8,
+                          border: 'none',
+                          background: active ? '#F4EFE4' : 'transparent',
+                          color: active ? '#121110' : 'rgba(244, 239, 228, 0.72)',
+                          fontSize: 12.5,
+                          fontWeight: active ? 700 : 500,
+                          fontFamily: 'var(--font-sans)',
+                          cursor: 'pointer',
+                          transition: 'background 0.18s ease, color 0.18s ease',
+                        }}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Storage — matching flat segmented track */}
+              <div>
+                <div
+                  className="t-mono"
+                  style={{ fontSize: 10.5, color: 'rgba(244,239,228,0.56)', letterSpacing: '0.08em', marginBottom: 8 }}
+                >
+                  МЕСТО ХРАНЕНИЯ
+                </div>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                    gap: 4,
+                    padding: 4,
+                    borderRadius: 12,
+                    background: 'rgba(255, 255, 255, 0.05)',
+                    border: '1px solid rgba(255, 255, 255, 0.08)',
+                  }}
+                >
+                  {STORAGE_OPTIONS.map((opt) => {
+                    const active = storage === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        onClick={() => {
+                          soundEngine.playToggleClick();
+                          setStorage(opt.id);
+                        }}
+                        style={{
+                          padding: '9px 8px',
+                          borderRadius: 8,
+                          border: 'none',
+                          background: active ? '#F4EFE4' : 'transparent',
+                          color: active ? '#121110' : 'rgba(244, 239, 228, 0.72)',
+                          fontSize: 12.5,
+                          fontWeight: active ? 700 : 500,
+                          fontFamily: 'var(--font-sans)',
+                          cursor: 'pointer',
+                          transition: 'background 0.18s ease, color 0.18s ease',
+                        }}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Baking frequency — sleek minimal slider */}
+              <div>
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'baseline',
+                    marginBottom: 10,
+                  }}
+                >
+                  <span className="t-mono" style={{ fontSize: 10.5, color: 'rgba(244,239,228,0.56)', letterSpacing: '0.08em' }}>
+                    ВЫПЕЧКА И УБОРКА
+                  </span>
+                  <span className="t-mono" style={{ fontSize: 12, color: '#F4EFE4' }}>
+                    {bakes} раз / год
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={1}
+                  max={52}
+                  value={bakes}
+                  onChange={(e) => {
+                    soundEngine.playToggleClick();
+                    setBakes(Number(e.target.value));
+                  }}
+                  className="otk-clean-range"
+                  aria-label="Интенсивность использования в год"
+                />
+              </div>
+            </div>
+
+            {/* 3. Single Clean Action Footer */}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 16,
+                flexWrap: 'wrap',
+                paddingTop: 20,
+                borderTop: '1px solid rgba(255, 255, 255, 0.10)',
+              }}
+            >
+              <div style={{ fontSize: 13, color: 'rgba(244, 239, 228, 0.56)', lineHeight: 1.45 }}>
+                Именной паспорт пачки
+                <span style={{ display: 'block', fontSize: 11.5, color: 'rgba(244, 239, 228, 0.38)' }}>
+                  PNG 1080×1920 для Stories
+                </span>
+              </div>
+
+              <button
+                className="btn btn-red"
+                style={{
+                  borderRadius: 10,
+                  padding: '14px 22px',
+                  fontSize: 12,
+                }}
+                onClick={() => {
+                  soundEngine.playBarcodeBeep();
+                  onOpenModal(result);
+                }}
+              >
+                <span>Выдать паспорт</span>
+                <ArrowUpRight size={15} />
+              </button>
+            </div>
           </div>
         </div>
       </div>
