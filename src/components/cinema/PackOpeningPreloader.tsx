@@ -75,7 +75,7 @@ export const PackOpeningPreloader: React.FC<PackOpeningPreloaderProps> = ({ onDo
         position: 'fixed',
         inset: 0,
         zIndex: 1200,
-        background: '#DDD6CA',
+        background: '#090808',
         opacity: isDissolving ? 0 : 1,
         transform: isDissolving ? 'scale(1.06)' : 'scale(1)',
         transition: 'opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1), transform 0.52s ease-out',

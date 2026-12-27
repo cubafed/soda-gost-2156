@@ -47,30 +47,85 @@ export const TestamentCalculator: React.FC<TestamentCalculatorProps> = ({ onOpen
       id="calculator"
       data-surface="dark"
       style={{
-        background: '#151311',
+        background: 'linear-gradient(180deg, #1E1A17 0%, #171412 52%, #1D1815 100%)',
         color: '#F4EEE2',
-        padding: '76px 0 80px',
+        padding: '104px 0 96px',
         position: 'relative',
-        borderTop: '1px solid rgba(244,238,226,0.12)',
+        overflow: 'hidden',
       }}
     >
-      <div className="wrap">
-        {/* Asymmetric Header: Chunky Soda Rubik 900 + Hard OTK Metal Badge (Zero AI-slop eyebrow/serif!) */}
+      {/* Vivid Warm Ambient Refraction Backdrop + Subtle Diagonal GOST Light Bands
+          (so the curved Snell's-Law Liquid Glass panel edges visibly bend & shimmer light!) */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          backgroundImage:
+            'repeating-linear-gradient(-24deg, rgba(245,197,24,0.045) 0 2px, transparent 2px 58px)',
+          pointerEvents: 'none',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          width: 740,
+          height: 740,
+          borderRadius: '50%',
+          background: 'radial-gradient(circle, rgba(214,40,30,0.58) 0%, transparent 66%)',
+          top: '2%',
+          left: '2%',
+          filter: 'blur(72px)',
+          pointerEvents: 'none',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          width: 780,
+          height: 780,
+          borderRadius: '50%',
+          background: 'radial-gradient(circle, rgba(245,197,24,0.42) 0%, transparent 66%)',
+          bottom: '-6%',
+          right: '0%',
+          filter: 'blur(80px)',
+          pointerEvents: 'none',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          width: 520,
+          height: 520,
+          borderRadius: '50%',
+          background: 'radial-gradient(circle, rgba(232,111,31,0.34) 0%, transparent 68%)',
+          top: '38%',
+          left: '44%',
+          filter: 'blur(70px)',
+          pointerEvents: 'none',
+        }}
+      />
+
+      <div className="wrap" style={{ position: 'relative', zIndex: 2 }}>
+        {/* Header + Floating Liquid Glass OTK Conclusion Badge */}
         <div
           style={{
             display: 'grid',
             gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 0.65fr)',
             gap: 28,
             alignItems: 'end',
-            marginBottom: 34,
+            marginBottom: 38,
           }}
           className="showcase-chapter-grid"
         >
           <h2
             className="t-display"
             style={{
-              fontSize: 'clamp(36px, 4.8vw, 66px)',
-              lineHeight: 0.94,
+              fontSize: 'clamp(36px, 4.8vw, 64px)',
+              lineHeight: 0.96,
             }}
           >
             Когда она{' '}
@@ -79,68 +134,37 @@ export const TestamentCalculator: React.FC<TestamentCalculatorProps> = ({ onOpen
             </span>
           </h2>
 
-          <div
-            style={{
-              border: '1px solid rgba(244,238,226,0.22)',
-              background: '#1C1916',
-              padding: '12px 16px',
-            }}
-          >
+          <div className="liquid-glass-panel" style={{ borderRadius: 20, padding: '14px 18px' }}>
             <div className="t-mono" style={{ fontSize: 10, color: '#F5C518', letterSpacing: '0.1em', marginBottom: 4 }}>
               ЗАКЛЮЧЕНИЕ ОТК · БСК-76
             </div>
-            <div style={{ fontSize: 14, fontWeight: 700, color: '#F4EEE2', lineHeight: 1.3 }}>
+            <div style={{ fontSize: 14.5, fontWeight: 700, color: '#F4EEE2', lineHeight: 1.3 }}>
               {result.statusTitle}
             </div>
-            <div className="t-mono" style={{ fontSize: 10, color: 'rgba(244,238,226,0.48)', marginTop: 4 }}>
+            <div className="t-mono" style={{ fontSize: 10, color: 'rgba(244,238,226,0.52)', marginTop: 4 }}>
               ГОСТ 2156-76 · АКТ {result.serialCode}
             </div>
           </div>
         </div>
 
-        {/* Centerpiece: Metallic Instrument Casing with 4 Corner Screws + Tektur Split-Flap Digits */}
+        {/* Centerpiece: Crystal Apple Liquid Glass Split-Flap Instrument Casing */}
         <div
+          className="liquid-glass-panel"
           style={{
-            position: 'relative',
-            maxWidth: 780,
-            margin: '0 auto 28px',
-            padding: '22px 24px 18px',
-            background: '#110F0E',
-            border: '1.5px solid rgba(244,238,226,0.2)',
-            boxShadow: 'inset 0 2px 16px rgba(0,0,0,0.65)',
+            maxWidth: 800,
+            margin: '0 auto 24px',
+            padding: '24px 26px 20px',
           }}
         >
-          {/* 4 Tiny Instrument Panel Screws */}
-          {[
-            { top: 8, left: 8 },
-            { top: 8, right: 8 },
-            { bottom: 8, left: 8 },
-            { bottom: 8, right: 8 },
-          ].map((pos, i) => (
-            <span
-              key={i}
-              aria-hidden="true"
-              style={{
-                position: 'absolute',
-                ...pos,
-                width: 7,
-                height: 7,
-                borderRadius: '50%',
-                border: '1px solid rgba(244,238,226,0.34)',
-                background: 'linear-gradient(135deg, rgba(244,238,226,0.24) 0%, rgba(0,0,0,0.8) 100%)',
-              }}
-            />
-          ))}
-
           <div
             className="t-mono"
             style={{
               display: 'flex',
               justifyContent: 'space-between',
               fontSize: 10,
-              color: 'rgba(244,238,226,0.46)',
-              marginBottom: 14,
-              padding: '0 6px',
+              color: 'rgba(244,238,226,0.52)',
+              marginBottom: 16,
+              padding: '0 4px',
             }}
           >
             <span>ПРИБОР ПРОГНОЗА ИСЧЕРПАНИЯ · ГОД</span>
@@ -151,7 +175,7 @@ export const TestamentCalculator: React.FC<TestamentCalculatorProps> = ({ onOpen
             style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-              gap: 'clamp(8px, 1.4vw, 18px)',
+              gap: 'clamp(10px, 1.5vw, 18px)',
             }}
           >
             {yearDigits.map((digit, idx) => (
@@ -161,9 +185,12 @@ export const TestamentCalculator: React.FC<TestamentCalculatorProps> = ({ onOpen
                 style={{
                   position: 'relative',
                   aspectRatio: '0.84 / 1',
-                  background: 'linear-gradient(180deg, #24201C 0%, #1B1815 49.5%, #12100E 50.5%, #1E1A17 100%)',
-                  border: '1px solid rgba(244,238,226,0.16)',
-                  borderRadius: 4,
+                  background:
+                    'linear-gradient(180deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.03) 49.5%, rgba(0,0,0,0.32) 50.5%, rgba(255,255,255,0.05) 100%)',
+                  border: '1px solid rgba(255,255,255,0.2)',
+                  borderRadius: 18,
+                  boxShadow:
+                    'inset 0 1.5px 1px rgba(255,255,255,0.36), inset 0 -1px 1px rgba(255,255,255,0.08)',
                   display: 'grid',
                   placeItems: 'center',
                   overflow: 'hidden',
@@ -172,10 +199,11 @@ export const TestamentCalculator: React.FC<TestamentCalculatorProps> = ({ onOpen
                 <span
                   className="t-tech"
                   style={{
-                    fontSize: 'clamp(58px, 9.2vw, 128px)',
+                    fontSize: 'clamp(58px, 9.2vw, 124px)',
                     fontWeight: 700,
                     lineHeight: 1,
                     color: idx >= 2 ? '#F5C518' : '#F4EEE2',
+                    textShadow: idx >= 2 ? '0 0 28px rgba(245,197,24,0.28)' : 'none',
                   }}
                 >
                   {digit}
@@ -184,11 +212,11 @@ export const TestamentCalculator: React.FC<TestamentCalculatorProps> = ({ onOpen
                   aria-hidden="true"
                   style={{
                     position: 'absolute',
-                    left: 0,
-                    right: 0,
+                    left: 8,
+                    right: 8,
                     top: '50%',
-                    height: 3,
-                    background: '#0A0908',
+                    height: 1.5,
+                    background: 'rgba(255,255,255,0.16)',
                     transform: 'translateY(-50%)',
                   }}
                 />
@@ -196,13 +224,13 @@ export const TestamentCalculator: React.FC<TestamentCalculatorProps> = ({ onOpen
             ))}
           </div>
 
-          {/* VEF Radio-Style Measuring Ruler Scale with Sharp Needle Pointer */}
+          {/* Luminous Liquid Glass Timeline Scale */}
           <div style={{ marginTop: 22, padding: '0 4px' }}>
             <div
               style={{
                 position: 'relative',
                 height: 22,
-                borderBottom: '1px solid rgba(244,238,226,0.28)',
+                borderBottom: '1px solid rgba(255,255,255,0.22)',
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'flex-end',
@@ -214,22 +242,22 @@ export const TestamentCalculator: React.FC<TestamentCalculatorProps> = ({ onOpen
                   style={{
                     width: 1,
                     height: i % 4 === 0 ? 12 : 6,
-                    background: i % 4 === 0 ? 'rgba(244,238,226,0.55)' : 'rgba(244,238,226,0.2)',
+                    background: i % 4 === 0 ? 'rgba(255,255,255,0.52)' : 'rgba(255,255,255,0.18)',
                   }}
                 />
               ))}
-              {/* Sharp Vertical Needle Indicator */}
               <div
                 style={{
                   position: 'absolute',
                   left: `${timelineSpan}%`,
-                  bottom: -2,
-                  width: 3,
+                  bottom: -3,
+                  width: 4,
                   height: 24,
+                  borderRadius: 99,
                   background: '#F5C518',
-                  boxShadow: '0 0 10px rgba(245,197,24,0.6)',
+                  boxShadow: '0 0 14px rgba(245,197,24,0.85)',
                   transform: 'translateX(-50%)',
-                  transition: 'left 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
+                  transition: 'left 0.32s cubic-bezier(0.16, 1, 0.3, 1)',
                 }}
               />
             </div>
@@ -239,7 +267,7 @@ export const TestamentCalculator: React.FC<TestamentCalculatorProps> = ({ onOpen
                 display: 'flex',
                 justifyContent: 'space-between',
                 fontSize: 9.5,
-                color: 'rgba(244,238,226,0.46)',
+                color: 'rgba(244,238,226,0.48)',
                 marginTop: 6,
               }}
             >
@@ -250,15 +278,15 @@ export const TestamentCalculator: React.FC<TestamentCalculatorProps> = ({ onOpen
           </div>
         </div>
 
-        {/* 3 Equal-Width Spec Table Cells (Replaces loose text dot line) */}
+        {/* 3-Cell Floating Liquid Glass Survival Bar */}
         <div
+          className="liquid-glass-panel"
           style={{
-            maxWidth: 780,
-            margin: '0 auto 30px',
+            maxWidth: 800,
+            margin: '0 auto 24px',
+            borderRadius: 20,
             display: 'grid',
             gridTemplateColumns: 'repeat(3, 1fr)',
-            borderTop: '1px solid rgba(244,238,226,0.16)',
-            borderBottom: '1px solid rgba(244,238,226,0.16)',
           }}
         >
           {[
@@ -269,15 +297,15 @@ export const TestamentCalculator: React.FC<TestamentCalculatorProps> = ({ onOpen
             <div
               key={String(label)}
               style={{
-                padding: '12px 16px',
-                borderRight: idx < 2 ? '1px solid rgba(244,238,226,0.14)' : 'none',
+                padding: '14px 18px',
+                borderRight: idx < 2 ? '1px solid rgba(255,255,255,0.12)' : 'none',
                 display: 'flex',
                 alignItems: 'baseline',
                 justifyContent: 'space-between',
                 gap: 10,
               }}
             >
-              <span className="t-mono" style={{ fontSize: 10, color: 'rgba(244,238,226,0.52)' }}>
+              <span className="t-mono" style={{ fontSize: 10, color: 'rgba(244,238,226,0.58)' }}>
                 {label}
               </span>
               <span className="t-tech" style={{ fontSize: 22, fontWeight: 700, color: '#F5C518' }}>
@@ -287,13 +315,19 @@ export const TestamentCalculator: React.FC<TestamentCalculatorProps> = ({ onOpen
           ))}
         </div>
 
-        {/* Unified OTK Instrument Console Frame (1px dividers, segmented switches, rheostat fader, tear-off coupon!) */}
-        <div className="otk-console-grid">
-          {/* Col 1: Physical Pack Silhouette with 500g..0g Measuring Scale */}
+        {/* Unified Crystal Apple Liquid Glass Control Console */}
+        <div
+          className="otk-console-grid liquid-glass-panel"
+          style={{
+            background:
+              'linear-gradient(155deg, rgba(255,255,255,0.075) 0%, rgba(255,255,255,0.025) 60%, rgba(255,255,255,0.055) 100%)',
+          }}
+        >
+          {/* Col 1: Physical Pack Silhouette with 500g..0g Scale */}
           <div
             style={{
-              padding: '22px 18px',
-              borderRight: '1px solid rgba(244,238,226,0.16)',
+              padding: '24px 18px',
+              borderRight: '1px solid rgba(255,255,255,0.12)',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
@@ -302,7 +336,6 @@ export const TestamentCalculator: React.FC<TestamentCalculatorProps> = ({ onOpen
             }}
           >
             <div style={{ display: 'flex', alignItems: 'stretch', gap: 10 }}>
-              {/* Gram Measuring Ticks */}
               <div
                 className="t-mono"
                 style={{
@@ -320,7 +353,6 @@ export const TestamentCalculator: React.FC<TestamentCalculatorProps> = ({ onOpen
                 ))}
               </div>
 
-              {/* Interactive Pack Silhouette */}
               <div
                 onClick={handlePackGauge}
                 title="Кликните, чтобы отсыпать соду"
@@ -328,10 +360,11 @@ export const TestamentCalculator: React.FC<TestamentCalculatorProps> = ({ onOpen
                   position: 'relative',
                   width: 92,
                   height: 142,
-                  border: '2px solid #D6281E',
+                  borderRadius: 12,
+                  border: '2px solid rgba(214,40,30,0.9)',
                   padding: 3,
                   cursor: 'ns-resize',
-                  background: '#12100E',
+                  background: 'rgba(0,0,0,0.38)',
                 }}
               >
                 <div
@@ -339,7 +372,8 @@ export const TestamentCalculator: React.FC<TestamentCalculatorProps> = ({ onOpen
                     position: 'relative',
                     width: '100%',
                     height: '100%',
-                    border: '2px solid #F5C518',
+                    borderRadius: 8,
+                    border: '1.5px solid rgba(245,197,24,0.9)',
                     overflow: 'hidden',
                     display: 'flex',
                     alignItems: 'flex-end',
@@ -376,17 +410,19 @@ export const TestamentCalculator: React.FC<TestamentCalculatorProps> = ({ onOpen
             </span>
           </div>
 
-          {/* Col 2: Soviet Tape-Deck Segmented Keys + Rheostat Fader (ZERO rounded-full pills!) */}
-          <div style={{ padding: '22px 26px', display: 'flex', flexDirection: 'column', gap: 18, justifyContent: 'center' }}>
+          {/* Col 2: Apple Liquid Glass Segmented Pill Switches + Fader */}
+          <div style={{ padding: '24px 26px', display: 'flex', flexDirection: 'column', gap: 18, justifyContent: 'center' }}>
             <div>
               <div className="t-mono" style={{ fontSize: 10, color: 'rgba(244,238,226,0.52)', marginBottom: 8 }}>
                 ПРОИСХОЖДЕНИЕ ПАЧКИ
               </div>
               <div
+                className="liquid-glass-pill"
                 style={{
                   display: 'grid',
                   gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-                  border: '1px solid rgba(244,238,226,0.26)',
+                  padding: 4,
+                  gap: 4,
                 }}
               >
                 {[
@@ -394,7 +430,7 @@ export const TestamentCalculator: React.FC<TestamentCalculatorProps> = ({ onOpen
                   { id: 'prev_tenants', l: 'От жильцов' },
                   { id: 'grandma', l: 'От бабушки' },
                   { id: 'eternal', l: 'Была всегда' },
-                ].map((o, idx) => {
+                ].map((o) => {
                   const active = origin === o.id;
                   return (
                     <button
@@ -403,31 +439,17 @@ export const TestamentCalculator: React.FC<TestamentCalculatorProps> = ({ onOpen
                         soundEngine.playToggleClick();
                         setOrigin(o.id as typeof origin);
                       }}
+                      className={`liquid-chip ${active ? 'is-active' : ''}`}
                       style={{
-                        position: 'relative',
-                        padding: '10px 8px',
+                        justifyContent: 'center',
+                        padding: '9px 6px',
+                        fontFamily: 'var(--font-sans)',
+                        textTransform: 'none',
+                        letterSpacing: 0,
                         fontSize: 12.5,
                         fontWeight: active ? 700 : 500,
-                        background: active ? '#F5C518' : 'transparent',
-                        color: active ? '#181412' : 'rgba(244,238,226,0.78)',
-                        border: 'none',
-                        borderRight: idx < 3 ? '1px solid rgba(244,238,226,0.22)' : 'none',
-                        cursor: 'pointer',
                       }}
                     >
-                      {active && (
-                        <span
-                          aria-hidden="true"
-                          style={{
-                            position: 'absolute',
-                            top: 4,
-                            right: 4,
-                            width: 5,
-                            height: 5,
-                            background: '#D6281E',
-                          }}
-                        />
-                      )}
                       {o.l}
                     </button>
                   );
@@ -440,17 +462,19 @@ export const TestamentCalculator: React.FC<TestamentCalculatorProps> = ({ onOpen
                 МЕСТО ХРАНЕНИЯ
               </div>
               <div
+                className="liquid-glass-pill"
                 style={{
                   display: 'grid',
                   gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-                  border: '1px solid rgba(244,238,226,0.26)',
+                  padding: 4,
+                  gap: 4,
                 }}
               >
                 {[
                   { id: 'buckwheat', l: 'За гречкой' },
                   { id: 'sink', l: 'Под мойкой' },
                   { id: 'fridge', l: 'Холодильник' },
-                ].map((o, idx) => {
+                ].map((o) => {
                   const active = storage === o.id;
                   return (
                     <button
@@ -459,31 +483,17 @@ export const TestamentCalculator: React.FC<TestamentCalculatorProps> = ({ onOpen
                         soundEngine.playToggleClick();
                         setStorage(o.id as typeof storage);
                       }}
+                      className={`liquid-chip ${active ? 'is-active' : ''}`}
                       style={{
-                        position: 'relative',
-                        padding: '10px 8px',
+                        justifyContent: 'center',
+                        padding: '9px 6px',
+                        fontFamily: 'var(--font-sans)',
+                        textTransform: 'none',
+                        letterSpacing: 0,
                         fontSize: 12.5,
                         fontWeight: active ? 700 : 500,
-                        background: active ? '#F5C518' : 'transparent',
-                        color: active ? '#181412' : 'rgba(244,238,226,0.78)',
-                        border: 'none',
-                        borderRight: idx < 2 ? '1px solid rgba(244,238,226,0.22)' : 'none',
-                        cursor: 'pointer',
                       }}
                     >
-                      {active && (
-                        <span
-                          aria-hidden="true"
-                          style={{
-                            position: 'absolute',
-                            top: 4,
-                            right: 4,
-                            width: 5,
-                            height: 5,
-                            background: '#D6281E',
-                          }}
-                        />
-                      )}
                       {o.l}
                     </button>
                   );
@@ -514,30 +524,35 @@ export const TestamentCalculator: React.FC<TestamentCalculatorProps> = ({ onOpen
             </div>
           </div>
 
-          {/* Col 3: Perforated Tear-Off Passport Issue Ticket */}
+          {/* Col 3: Liquid Glass Passport Issue Coupon */}
           <div
             style={{
-              borderLeft: '1px dashed rgba(244,238,226,0.34)',
-              padding: '22px 20px',
+              borderLeft: '1px solid rgba(255,255,255,0.12)',
+              padding: '24px 22px',
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
               gap: 16,
-              background: '#161311',
             }}
           >
             <div>
               <div className="t-mono" style={{ fontSize: 9.5, color: '#F5C518', letterSpacing: '0.09em' }}>
                 ТАЛОН ВЫДАЧИ · СЕРИЯ 76
               </div>
-              <div style={{ fontSize: 13.5, color: 'rgba(244,238,226,0.82)', marginTop: 6, lineHeight: 1.45 }}>
+              <div style={{ fontSize: 13.5, color: 'rgba(244,238,226,0.82)', marginTop: 6, lineHeight: 1.48 }}>
                 Именной паспорт вашей пачки в формате 1080×1920 для Stories.
               </div>
             </div>
 
             <button
               className="btn btn-red"
-              style={{ width: '100%', padding: '16px 14px', borderRadius: 0 }}
+              style={{
+                width: '100%',
+                padding: '15px 14px',
+                borderRadius: 9999,
+                boxShadow:
+                  '0 8px 26px rgba(214,40,30,0.42), inset 0 1.5px 1px rgba(255,255,255,0.45)',
+              }}
               onClick={() => {
                 soundEngine.playRubberStamp();
                 onOpenModal(result);

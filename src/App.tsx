@@ -11,6 +11,7 @@ import { TestamentCalculator } from './components/cinema/TestamentCalculator';
 import { MerchCollageSection } from './components/cinema/MerchCollageSection';
 import { AvoskaDrawer, CartItem } from './components/ui/AvoskaDrawer';
 import { PassportModal } from './components/ui/PassportModal';
+import { LiquidGlassFilters } from './components/ui/LiquidGlassFilters';
 import { PassportResult } from './utils/passportCanvas';
 import { soundEngine } from './utils/soundEngine';
 
@@ -25,6 +26,7 @@ const NAV_ITEMS = [
 
 export default function App() {
   const navRef = useRef<HTMLElement>(null);
+  const navTrackRef = useRef<HTMLUListElement>(null);
   const navLinkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
 
   const [activeNav, setActiveNav] = useState<string>('');
@@ -33,6 +35,12 @@ export default function App() {
     width: 0,
     visible: false,
   });
+
+  // Press-Hold & Drag Presentation Scrubber on the Apple Liquid Glass Pill!
+  const [isScrubbing, setIsScrubbing] = useState(false);
+  const [scrubPct, setScrubPct] = useState(0);
+  const scrubRef = useRef({ down: false, dragged: false, startX: 0 });
+  const suppressClickRef = useRef(false);
 
   const [soundOn, setSoundOn] = useState(false);
   const [passportModal, setPassportModal] = useState<PassportResult | null>(null);
@@ -43,8 +51,9 @@ export default function App() {
 
   const [scanned, setScanned] = useState(false);
 
-  // Sync sliding Apple Liquid Glass active pill indicator geometry
+  // Sync sliding Apple Liquid Glass active pill indicator geometry (when not manually scrubbing)
   useEffect(() => {
+    if (isScrubbing) return;
     const updateIndicator = () => {
       if (!activeNav) {
         setIndicator((prev) => (prev.visible ? { ...prev, visible: false } : prev));
@@ -61,7 +70,70 @@ export default function App() {
     updateIndicator();
     window.addEventListener('resize', updateIndicator);
     return () => window.removeEventListener('resize', updateIndicator);
-  }, [activeNav]);
+  }, [activeNav, isScrubbing]);
+
+  // Apple iOS 26 Hold-and-Drag Scrub Handlers: press & slide left/right along nav bar to scrub entire presentation!
+  const scrubToClientX = (clientX: number) => {
+    const track = navTrackRef.current;
+    if (!track) return;
+    const rect = track.getBoundingClientRect();
+    const pillW = Math.max(indicator.width || 110, 96);
+    const maxOffset = Math.max(1, rect.width - pillW);
+    const relX = Math.max(0, Math.min(1, (clientX - rect.left - pillW * 0.5) / maxOffset));
+
+    // Move magnifying Liquid Glass droplet 1:1 with pointer
+    setIndicator({
+      left: relX * maxOffset,
+      width: pillW,
+      visible: true,
+    });
+    setScrubPct(Math.round(relX * 100));
+
+    // Smoothly scrub entire document scroll position 0% -> 100%
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    window.scrollTo({ top: relX * maxScroll, behavior: 'auto' });
+  };
+
+  const onTrackPointerDown = (e: React.PointerEvent<HTMLUListElement>) => {
+    scrubRef.current = { down: true, dragged: false, startX: e.clientX };
+  };
+
+  const onTrackPointerMove = (e: React.PointerEvent<HTMLUListElement>) => {
+    if (!scrubRef.current.down) return;
+    if (!scrubRef.current.dragged && Math.abs(e.clientX - scrubRef.current.startX) > 6) {
+      scrubRef.current.dragged = true;
+      suppressClickRef.current = true;
+      setIsScrubbing(true);
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        // ignore if pointer already ended
+      }
+      soundEngine.playToggleClick();
+    }
+    if (scrubRef.current.dragged) {
+      scrubToClientX(e.clientX);
+    }
+  };
+
+  const onTrackPointerUp = (e: React.PointerEvent<HTMLUListElement>) => {
+    if (!scrubRef.current.down) return;
+    const wasDragged = scrubRef.current.dragged;
+    scrubRef.current.down = false;
+    scrubRef.current.dragged = false;
+    try {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    } catch {
+      // ignore if already released
+    }
+    if (wasDragged) {
+      setIsScrubbing(false);
+      soundEngine.playToggleClick();
+      setTimeout(() => {
+        suppressClickRef.current = false;
+      }, 60);
+    }
+  };
 
   // Instant native scroll theme sync + active section tracker for Liquid Glass pill
   useEffect(() => {
@@ -154,28 +226,8 @@ export default function App() {
 
       <div className="paper-grain-overlay" aria-hidden="true" />
 
-      {/* Genuine Apple iOS 26 Crystal-Clear Liquid Glass Optical SVG Refraction Filter */}
-      <svg width="0" height="0" style={{ position: 'absolute', pointerEvents: 'none' }} aria-hidden="true">
-        <defs>
-          <filter id="apple-liquid-glass" x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">
-            <feTurbulence
-              type="fractalNoise"
-              baseFrequency="0.012 0.032"
-              numOctaves="2"
-              seed="7"
-              result="liquidNoise"
-            />
-            <feGaussianBlur in="liquidNoise" stdDeviation="2.5" result="smoothMap" />
-            <feDisplacementMap
-              in="SourceGraphic"
-              in2="smoothMap"
-              scale="16"
-              xChannelSelector="R"
-              yChannelSelector="G"
-            />
-          </filter>
-        </defs>
-      </svg>
+      {/* Genuine Apple iOS 26 Snell's-Law Convex Optical Lens + RGB Chromatic Dispersion Filters */}
+      <LiquidGlassFilters />
 
       {/* =====================================================================
           FLOATING APPLE iOS 26 CRYSTAL LIQUID GLASS HEADER
@@ -197,13 +249,21 @@ export default function App() {
           <span>Сода · ГОСТ 2156-76</span>
         </a>
 
-        <nav>
-          <ul className="site-nav-links">
+        <nav style={{ position: 'relative' }}>
+          <ul
+            ref={navTrackRef}
+            className={`site-nav-links ${isScrubbing ? 'is-scrubbing' : ''}`}
+            onPointerDown={onTrackPointerDown}
+            onPointerMove={onTrackPointerMove}
+            onPointerUp={onTrackPointerUp}
+            onPointerCancel={onTrackPointerUp}
+            title="Нажмите или зажмите и потяните влево/вправо, чтобы пролистывать презентацию"
+          >
             <span
-              className="nav-liquid-indicator"
+              className={`nav-liquid-indicator ${isScrubbing ? 'is-scrubbing' : ''}`}
               aria-hidden="true"
               style={{
-                transform: `translateX(${indicator.left}px)`,
+                transform: `translateX(${indicator.left}px) scale(${isScrubbing ? 1.14 : 1})`,
                 width: `${indicator.width}px`,
                 opacity: indicator.visible ? 1 : 0,
               }}
@@ -215,9 +275,11 @@ export default function App() {
                     navLinkRefs.current[item.id] = el;
                   }}
                   href={`#${item.id}`}
+                  draggable={false}
                   className={activeNav === item.id ? 'is-active' : ''}
                   onClick={(e) => {
                     e.preventDefault();
+                    if (suppressClickRef.current) return;
                     scrollTo(item.id);
                   }}
                 >
@@ -226,6 +288,27 @@ export default function App() {
               </li>
             ))}
           </ul>
+
+          {/* Floating Liquid Glass Scrubbing Readout Tooltip when Hold-Dragging! */}
+          {isScrubbing && (
+            <div
+              className="liquid-glass-pill t-mono"
+              style={{
+                position: 'absolute',
+                top: 'calc(100% + 10px)',
+                left: `${indicator.left + indicator.width * 0.5}px`,
+                transform: 'translateX(-50%)',
+                padding: '5px 12px',
+                fontSize: 10,
+                letterSpacing: '0.1em',
+                color: '#F5C518',
+                whiteSpace: 'nowrap',
+                pointerEvents: 'none',
+              }}
+            >
+              СКРОЛЛ ПРЕЗЕНТАЦИИ · {scrubPct}%
+            </div>
+          )}
         </nav>
 
         <div className="site-nav-tools">

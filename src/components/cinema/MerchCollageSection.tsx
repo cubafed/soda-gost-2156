@@ -578,7 +578,7 @@ export const MerchCollageSection: React.FC<MerchCollageSectionProps> = ({ onAddT
         style={{
           background: '#070706',
           color: '#F4EFE4',
-          padding: '104px 0 96px',
+          padding: '124px 0 96px',
         }}
       >
         <div className="wrap">
@@ -589,7 +589,7 @@ export const MerchCollageSection: React.FC<MerchCollageSectionProps> = ({ onAddT
               alignItems: 'flex-end',
               flexWrap: 'wrap',
               gap: 20,
-              marginBottom: 44,
+              marginBottom: 40,
             }}
           >
             <div>
@@ -597,7 +597,7 @@ export const MerchCollageSection: React.FC<MerchCollageSectionProps> = ({ onAddT
                 className="t-mono"
                 style={{ fontSize: 11, letterSpacing: '0.13em', color: '#F5C518', marginBottom: 10 }}
               >
-                ПОСЫЛТОРГ БСК · 3D-ШОУРУМ · ПАРТИЯ №50
+                ПОСЫЛТОРГ БСК · ИНТЕРАКТИВНЫЙ 3D-ШОУРУМ · ПАРТИЯ №50
               </div>
               <h3
                 className="t-display"
@@ -607,8 +607,8 @@ export const MerchCollageSection: React.FC<MerchCollageSectionProps> = ({ onAddT
               </h3>
             </div>
 
-            {/* Clean Borderless 4-Object Selector Bar */}
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+            {/* Apple Liquid Glass 4-Object Selector Pill Bar */}
+            <div className="liquid-glass-pill" style={{ display: 'flex', flexWrap: 'wrap', gap: 4, padding: 4 }}>
               {CHAPTERS.map((ch) => {
                 const isSelected = ch.id === activeShowroomId;
                 return (
@@ -618,19 +618,8 @@ export const MerchCollageSection: React.FC<MerchCollageSectionProps> = ({ onAddT
                       soundEngine.playMerchSound(ch.id);
                       setActiveShowroomId(ch.id);
                     }}
-                    className="t-mono"
-                    style={{
-                      background: isSelected ? '#F4EFE4' : 'rgba(244,239,228,0.06)',
-                      color: isSelected ? '#0C0B0A' : 'rgba(244,239,228,0.72)',
-                      border: 'none',
-                      padding: '10px 16px',
-                      fontSize: 11,
-                      fontWeight: 700,
-                      letterSpacing: '0.07em',
-                      textTransform: 'uppercase',
-                      cursor: 'pointer',
-                      transition: 'all 0.2s ease',
-                    }}
+                    className={`liquid-chip ${isSelected ? 'is-active' : ''}`}
+                    style={{ padding: '9px 15px' }}
                   >
                     {ch.num} · {ch.titleMain}
                   </button>

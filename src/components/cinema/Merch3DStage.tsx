@@ -1,188 +1,195 @@
 import React, { useEffect, useRef, useState } from 'react';
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { RotateCw } from 'lucide-react';
-import { attachRoomPMREM, getSoftFloorShadowTexture } from '../../utils/threeHelpers';
+import { RotateCw, ZoomIn, ZoomOut, FlipHorizontal2 } from 'lucide-react';
 import { assetUrl } from '../../utils/assetUrl';
+import { soundEngine } from '../../utils/soundEngine';
 
 export type MerchModelId = 'hoodie' | 'mug' | 'tin' | 'tote';
 
-const MODEL_PATHS: Record<MerchModelId, string> = {
-  hoodie: '/models/merch_hoodie.glb',
-  mug: '/models/merch_mug.glb',
-  tin: '/models/merch_tin.glb',
-  tote: '/models/merch_tote.glb',
+const TOTAL_FRAMES = 24;
+
+// Photorealistic Blender 5.3.1 Cycles Metal GPU 360° Turntable Sequences + Macro Detail Focus Points
+const MERCH_CYCLES_CFG: Record<
+  MerchModelId,
+  {
+    seqPrefix: string;
+    detailLabel: string;
+    detailFrame: number; // 0..23 best hero angle for macro inspection
+    detailOrigin: string; // CSS transform-origin for silky hardware-accelerated macro zoom
+    detailScale: number;
+  }
+> = {
+  hoodie: {
+    seqPrefix: '/seq/merch_hoodie_24/frame_',
+    detailLabel: 'Приблизить вышивку',
+    detailFrame: 0,
+    detailOrigin: '56% 42%',
+    detailScale: 2.35,
+  },
+  mug: {
+    seqPrefix: '/seq/merch_mug_24/frame_',
+    detailLabel: 'Приблизить мерник и ложку',
+    detailFrame: 0,
+    detailOrigin: '45% 48%',
+    detailScale: 2.05,
+  },
+  tin: {
+    seqPrefix: '/seq/merch_tin_24/frame_',
+    detailLabel: 'Приблизить пачку и тиснение',
+    detailFrame: 0,
+    detailOrigin: '44% 38%',
+    detailScale: 2.1,
+  },
+  tote: {
+    seqPrefix: '/seq/merch_tote_24/frame_',
+    detailLabel: 'Приблизить пачку и ярлык',
+    detailFrame: 0,
+    detailOrigin: '48% 46%',
+    detailScale: 2.1,
+  },
 };
 
-// Target visual size on the dark studio stage per object
-const TARGET_SIZE: Record<MerchModelId, number> = {
-  hoodie: 0.222,
-  mug: 0.175,
-  tin: 0.205,
-  tote: 0.228,
-};
+function pad4(n: number): string {
+  return String(n).padStart(4, '0');
+}
 
 interface Merch3DStageProps {
   activeId: MerchModelId;
 }
 
 export const Merch3DStage: React.FC<Merch3DStageProps> = ({ activeId }) => {
-  const mountRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  const [loadedCount, setLoadedCount] = useState(0);
+  const [macroZoom, setMacroZoom] = useState(false);
+  const [manualZoom, setManualZoom] = useState(1);
+
   const activeIdRef = useRef<MerchModelId>(activeId);
   activeIdRef.current = activeId;
+  const macroZoomRef = useRef(false);
+  macroZoomRef.current = macroZoom;
 
-  const [loading, setLoading] = useState(true);
-  const modelsRef = useRef<Partial<Record<MerchModelId, THREE.Group>>>({});
-  const stageGroupRef = useRef<THREE.Group | null>(null);
-  const spinBoostRef = useRef(0);
-  const switchProgressRef = useRef(1);
+  // Cache pre-decoded ImageBitmaps per merch item for instant zero-flicker 120fps 360° scrubbing
+  const cacheRef = useRef<Partial<Record<MerchModelId, (ImageBitmap | HTMLImageElement | null)[]>>>({});
+  const frameFloatRef = useRef(0);
+  const velocityRef = useRef(0);
+  const targetFrameRef = useRef<number | null>(null);
+  const isDraggingRef = useRef(false);
 
-  // Trigger dramatic spin-in boost whenever user switches merch object
+  // Reset zoom & give a crisp spin-in impulse when switching objects
   useEffect(() => {
-    spinBoostRef.current = 0.095;
-    switchProgressRef.current = 0;
-
-    const groups = modelsRef.current;
-    (Object.keys(MODEL_PATHS) as MerchModelId[]).forEach((id) => {
-      const g = groups[id];
-      if (g) {
-        g.visible = id === activeId;
-      }
-    });
+    setMacroZoom(false);
+    setManualZoom(1);
+    targetFrameRef.current = null;
+    frameFloatRef.current = 0;
+    velocityRef.current = 0.28;
   }, [activeId]);
 
+  // Preload & decode all 24 Cycles WebP frames for the active item (and lazily cache all 4)
   useEffect(() => {
-    const container = mountRef.current;
-    if (!container) return;
+    let cancelled = false;
+    const id = activeId;
+    if (!cacheRef.current[id]) {
+      cacheRef.current[id] = new Array(TOTAL_FRAMES).fill(null);
+    }
+    const arr = cacheRef.current[id]!;
+    const prefix = MERCH_CYCLES_CFG[id].seqPrefix;
 
-    const scene = new THREE.Scene();
+    let done = arr.filter(Boolean).length;
+    setLoadedCount(done);
 
-    const camera = new THREE.PerspectiveCamera(
-      28,
-      container.clientWidth / Math.max(1, container.clientHeight),
-      0.01,
-      20
-    );
-    camera.position.set(0, 0.045, 0.56);
-    camera.lookAt(0, 0.0, 0);
-
-    const renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      alpha: true,
-      powerPreference: 'high-performance',
-    });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.94;
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    container.appendChild(renderer.domElement);
-
-    const disposeEnv = attachRoomPMREM(renderer, scene, 0.65);
-
-    // Sculptural Dark-Studio 3-Point + Warm Rim Lighting
-    const keyLight = new THREE.DirectionalLight('#fff6ea', 1.85);
-    keyLight.position.set(-0.65, 0.95, 0.9);
-    scene.add(keyLight);
-
-    const fillLight = new THREE.DirectionalLight('#dbe5f6', 0.58);
-    fillLight.position.set(0.85, 0.35, 0.55);
-    scene.add(fillLight);
-
-    const rimLight = new THREE.DirectionalLight('#ffb86b', 1.95);
-    rimLight.position.set(0.35, 0.68, -0.85);
-    scene.add(rimLight);
-
-    const underRim = new THREE.PointLight('#f5c518', 0.38, 1.8);
-    underRim.position.set(-0.32, -0.18, -0.35);
-    scene.add(underRim);
-
-    const stageGroup = new THREE.Group();
-    scene.add(stageGroup);
-    stageGroupRef.current = stageGroup;
-
-    // Subtle soft floor contact shadow on black studio plane
-    const shadowGeo = new THREE.PlaneGeometry(0.26, 0.22);
-    const shadowMat = new THREE.MeshBasicMaterial({
-      map: getSoftFloorShadowTexture(),
-      transparent: true,
-      opacity: 0.72,
-      depthWrite: false,
-    });
-    const shadow = new THREE.Mesh(shadowGeo, shadowMat);
-    shadow.rotation.x = -Math.PI / 2;
-    shadow.position.y = -0.132;
-    scene.add(shadow);
-
-    // Load all 4 Blender GLBs cleanly & normalize scale/center
-    let disposed = false;
-    const loader = new GLTFLoader();
-
-    (Object.keys(MODEL_PATHS) as MerchModelId[]).forEach((id) => {
-      loader.load(assetUrl(MODEL_PATHS[id]), (gltf) => {
-        if (disposed) return;
-        const wrapper = new THREE.Group();
-        const root = gltf.scene;
-
-        // Compute bounding box to center & scale uniformly
-        const box = new THREE.Box3().setFromObject(root);
-        const size = new THREE.Vector3();
-        const center = new THREE.Vector3();
-        box.getSize(size);
-        box.getCenter(center);
-
-        const maxDim = Math.max(size.x, size.y, size.z, 0.001);
-        const scale = TARGET_SIZE[id] / maxDim;
-        root.scale.setScalar(scale);
-        root.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
-
-        wrapper.add(root);
-        wrapper.visible = id === activeIdRef.current;
-        stageGroup.add(wrapper);
-        modelsRef.current[id] = wrapper;
-
-        if (id === activeIdRef.current) {
-          setLoading(false);
+    const loadOne = async (idx: number) => {
+      if (arr[idx]) return;
+      const url = assetUrl(`${prefix}${pad4(idx + 1)}.webp`);
+      try {
+        const res = await fetch(url);
+        if (!res.ok) return;
+        const blob = await res.blob();
+        if (cancelled) return;
+        let bmp: ImageBitmap | HTMLImageElement;
+        if ('createImageBitmap' in window) {
+          bmp = await createImageBitmap(blob);
+        } else {
+          const im = new Image();
+          im.src = URL.createObjectURL(blob);
+          await new Promise<void>((r) => {
+            im.onload = () => r();
+            im.onerror = () => r();
+          });
+          bmp = im;
         }
-      });
+        if (cancelled) return;
+        arr[idx] = bmp;
+        done += 1;
+        if (activeIdRef.current === id) {
+          setLoadedCount(done);
+        }
+      } catch {
+        // ignore transient network error
+      }
+    };
+
+    // Load frame 1 immediately, then odd/even waves so 360° feels instant
+    loadOne(0).then(() => {
+      for (let i = 1; i < TOTAL_FRAMES; i += 2) loadOne(i);
+      for (let i = 2; i < TOTAL_FRAMES; i += 2) loadOne(i);
     });
 
-    // Pointer Drag-to-Orbit + Scroll Momentum Boost
-    let isDragging = false;
-    let prevX = 0;
-    let prevY = 0;
-    let targetRotX = 0.1;
-    let rotY = -0.22;
-    let lastScrollY = window.scrollY;
+    return () => {
+      cancelled = true;
+    };
+  }, [activeId]);
 
+  // 120fps Crisp Canvas Turntable Loop + Drag-to-Spin + Scroll Momentum
+  useEffect(() => {
+    const container = containerRef.current;
+    const canvas = canvasRef.current;
+    if (!container || !canvas) return;
+    const ctx = canvas.getContext('2d', { alpha: false });
+    if (!ctx) return;
+
+    let lastDrawnKey = '';
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = container.clientWidth;
+      const h = Math.max(1, container.clientHeight);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      lastDrawnKey = '';
+    };
+    resize();
+    window.addEventListener('resize', resize);
+
+    let prevX = 0;
     const onDown = (e: PointerEvent) => {
-      isDragging = true;
+      if ((e.target as HTMLElement).closest('button')) return;
+      isDraggingRef.current = true;
+      targetFrameRef.current = null;
       prevX = e.clientX;
-      prevY = e.clientY;
       container.style.cursor = 'grabbing';
     };
     const onMove = (e: PointerEvent) => {
-      if (!isDragging) return;
+      if (!isDraggingRef.current) return;
       const dx = e.clientX - prevX;
-      const dy = e.clientY - prevY;
       prevX = e.clientX;
-      prevY = e.clientY;
-      rotY += dx * 0.01;
-      targetRotX = THREE.MathUtils.clamp(targetRotX + dy * 0.006, -0.45, 0.65);
+      // 1 full horizontal drag across ~420px = full 360° (24 frames)
+      const deltaFrames = -(dx / 420) * TOTAL_FRAMES;
+      frameFloatRef.current += deltaFrames;
+      velocityRef.current = deltaFrames * 0.45;
     };
     const onUp = () => {
-      isDragging = false;
+      isDraggingRef.current = false;
       container.style.cursor = 'grab';
     };
 
+    let lastScrollY = window.scrollY;
     const onScroll = () => {
       const dy = window.scrollY - lastScrollY;
       lastScrollY = window.scrollY;
-      spinBoostRef.current = THREE.MathUtils.clamp(
-        spinBoostRef.current + dy * 0.00028,
-        -0.06,
-        0.06
-      );
+      if (!macroZoomRef.current && !isDraggingRef.current) {
+        velocityRef.current = Math.max(-0.35, Math.min(0.35, velocityRef.current + dy * 0.00055));
+      }
     };
 
     container.style.cursor = 'grab';
@@ -191,92 +198,157 @@ export const Merch3DStage: React.FC<Merch3DStageProps> = ({ activeId }) => {
     window.addEventListener('pointerup', onUp);
     window.addEventListener('scroll', onScroll, { passive: true });
 
-    const onResize = () => {
-      if (!container) return;
-      const w = container.clientWidth;
-      const h = Math.max(1, container.clientHeight);
-      camera.aspect = w / h;
-      camera.position.z = w / h < 1.0 ? 0.68 : 0.56;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
-    };
-    window.addEventListener('resize', onResize);
-
-    let isVisible = true;
+    let visible = true;
     const io = new IntersectionObserver(
       (entries) => {
-        isVisible = entries[0]?.isIntersecting ?? true;
+        visible = entries[0]?.isIntersecting ?? true;
       },
-      { rootMargin: '180px' }
+      { rootMargin: '160px' }
     );
     io.observe(container);
 
     let rafId = 0;
-    const t0 = performance.now();
+    const tick = () => {
+      rafId = requestAnimationFrame(tick);
+      if (!visible) return;
 
-    const animate = (now: number) => {
-      rafId = requestAnimationFrame(animate);
-      if (!isVisible) return;
-
-      const t = (now - t0) / 1000;
-
-      // Continuous smooth 360° turntable spin + scroll/switch momentum decay
-      if (!isDragging) {
-        rotY += 0.0075 + spinBoostRef.current;
-        spinBoostRef.current *= 0.92;
+      if (!isDraggingRef.current) {
+        if (targetFrameRef.current !== null) {
+          // Shortest circular path to target inspection angle
+          const cur = ((frameFloatRef.current % TOTAL_FRAMES) + TOTAL_FRAMES) % TOTAL_FRAMES;
+          let diff = targetFrameRef.current - cur;
+          if (diff > TOTAL_FRAMES / 2) diff -= TOTAL_FRAMES;
+          if (diff < -TOTAL_FRAMES / 2) diff += TOTAL_FRAMES;
+          frameFloatRef.current += diff * 0.14;
+          if (Math.abs(diff) < 0.05) {
+            frameFloatRef.current = targetFrameRef.current;
+            targetFrameRef.current = null;
+          }
+        } else if (!macroZoomRef.current) {
+          // Silky idle 360° studio turntable spin + inertia decay
+          frameFloatRef.current += 0.042 + velocityRef.current;
+          velocityRef.current *= 0.92;
+        }
       }
 
-      // Smooth scale-in reveal when switching object
-      switchProgressRef.current = Math.min(1, switchProgressRef.current + 0.075);
-      const easeIn = 1 - Math.pow(1 - switchProgressRef.current, 3);
-      const s = 0.88 + easeIn * 0.12;
+      const id = activeIdRef.current;
+      const arr = cacheRef.current[id];
+      if (!arr) return;
 
-      stageGroup.scale.setScalar(s);
-      stageGroup.position.y = Math.sin(t * 1.4) * 0.005;
-      stageGroup.rotation.y = rotY;
-      stageGroup.rotation.x += (targetRotX - stageGroup.rotation.x) * 0.1;
+      const idx = ((Math.round(frameFloatRef.current) % TOTAL_FRAMES) + TOTAL_FRAMES) % TOTAL_FRAMES;
+      // Pick exact frame or nearest loaded neighbor so canvas is never blank during first 200ms
+      let bmp = arr[idx];
+      let chosenIdx = idx;
+      if (!bmp) {
+        for (let off = 1; off < TOTAL_FRAMES; off++) {
+          const rIdx = (idx + off) % TOTAL_FRAMES;
+          if (arr[rIdx]) {
+            bmp = arr[rIdx];
+            chosenIdx = rIdx;
+            break;
+          }
+          const lIdx = (idx - off + TOTAL_FRAMES) % TOTAL_FRAMES;
+          if (arr[lIdx]) {
+            bmp = arr[lIdx];
+            chosenIdx = lIdx;
+            break;
+          }
+        }
+      }
+      if (!bmp) return;
 
-      renderer.render(scene, camera);
+      const key = `${id}-${chosenIdx}`;
+      if (key === lastDrawnKey) return;
+      lastDrawnKey = key;
+
+      const cw = canvas.width;
+      const ch = canvas.height;
+      ctx.fillStyle = '#080807';
+      ctx.fillRect(0, 0, cw, ch);
+
+      const iw = bmp.width || 800;
+      const ih = bmp.height || 800;
+      // Cover-fit on near-square stage so Cycles studio floor spans seamlessly edge-to-edge with zero vertical side pillars
+      const scale = Math.max(cw / iw, ch / ih);
+      const dw = iw * scale;
+      const dh = ih * scale;
+      const dx = (cw - dw) * 0.5;
+      const dy = (ch - dh) * 0.5;
+      ctx.drawImage(bmp, dx, dy, dw, dh);
     };
 
-    rafId = requestAnimationFrame(animate);
+    rafId = requestAnimationFrame(tick);
 
     return () => {
-      disposed = true;
       cancelAnimationFrame(rafId);
       io.disconnect();
+      window.removeEventListener('resize', resize);
       container.removeEventListener('pointerdown', onDown);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onResize);
-      shadowGeo.dispose();
-      shadowMat.dispose();
-      disposeEnv();
-      renderer.dispose();
-      if (renderer.domElement.parentNode === container) {
-        container.removeChild(renderer.domElement);
-      }
     };
   }, []);
 
+  const cfg = MERCH_CYCLES_CFG[activeId];
+
+  const handleToggleMacro = () => {
+    soundEngine.playToggleClick();
+    const next = !macroZoom;
+    setMacroZoom(next);
+    setManualZoom(1);
+    if (next) {
+      targetFrameRef.current = cfg.detailFrame;
+    }
+  };
+
+  const handleFlip180 = () => {
+    soundEngine.playToggleClick();
+    setMacroZoom(false);
+    const cur = ((Math.round(frameFloatRef.current) % TOTAL_FRAMES) + TOTAL_FRAMES) % TOTAL_FRAMES;
+    targetFrameRef.current = (cur + TOTAL_FRAMES / 2) % TOTAL_FRAMES;
+  };
+
+  const stepZoom = (delta: number) => {
+    soundEngine.playToggleClick();
+    setMacroZoom(false);
+    setManualZoom((z) => Math.max(1, Math.min(2.4, Number((z + delta).toFixed(2)))));
+  };
+
+  const activeScale = macroZoom ? cfg.detailScale : manualZoom;
+
   return (
     <div
+      ref={containerRef}
       style={{
         position: 'relative',
         width: '100%',
-        height: 'min(64vh, 560px)',
-        minHeight: 420,
-        background:
-          'radial-gradient(ellipse 68% 64% at 50% 48%, #1C1916 0%, #0D0C0B 56%, #070706 100%)',
+        aspectRatio: '1.08 / 1',
+        maxHeight: 'min(66vh, 580px)',
+        minHeight: 440,
+        borderRadius: 24,
+        background: '#080807',
+        border: '1px solid rgba(255,255,255,0.12)',
         touchAction: 'none',
         userSelect: 'none',
         overflow: 'hidden',
+        isolation: 'isolate',
       }}
     >
-      <div ref={mountRef} style={{ width: '100%', height: '100%' }} />
+      {/* 120fps Cycles Raytraced 360° Canvas w/ Smooth Macro Detail Zoom */}
+      <canvas
+        ref={canvasRef}
+        style={{
+          width: '100%',
+          height: '100%',
+          display: 'block',
+          transformOrigin: macroZoom ? cfg.detailOrigin : '50% 50%',
+          transform: `scale(${activeScale})`,
+          transition: 'transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)',
+        }}
+      />
 
-      {loading && (
+      {loadedCount === 0 && (
         <div
           className="t-mono"
           style={{
@@ -290,27 +362,81 @@ export const Merch3DStage: React.FC<Merch3DStageProps> = ({ activeId }) => {
             pointerEvents: 'none',
           }}
         >
-          ЗАГРУЗКА 3D-МОДЕЛИ BLENDER…
+          ЗАГРУЗКА CYCLES 360°…
         </div>
       )}
 
+      {/* Top-Left Subtle Drag Indicator */}
       <div
         className="t-mono"
         style={{
           position: 'absolute',
           left: 16,
-          bottom: 14,
+          top: 14,
           display: 'inline-flex',
           alignItems: 'center',
           gap: 7,
           fontSize: 10,
-          letterSpacing: '0.12em',
-          color: 'rgba(244,239,228,0.52)',
+          letterSpacing: '0.1em',
+          color: 'rgba(244,239,228,0.62)',
           pointerEvents: 'none',
         }}
       >
         <RotateCw size={11} color="#F5C518" />
-        3D BLENDER · 360° ВРАЩЕНИЕ · ПОТЯНИТЕ МЫШКОЙ
+        BLENDER CYCLES 360° · ПОТЯНИТЕ МЫШКОЙ
+      </div>
+
+      {/* Bottom Floating Apple Snell's-Law Liquid Glass Control Dock */}
+      <div
+        className="liquid-glass-pill"
+        style={{
+          position: 'absolute',
+          left: '50%',
+          bottom: 16,
+          transform: 'translateX(-50%)',
+          display: 'flex',
+          alignItems: 'center',
+          gap: 6,
+          padding: '5px 7px',
+          zIndex: 6,
+          maxWidth: 'calc(100% - 24px)',
+          background:
+            'linear-gradient(180deg, rgba(16, 15, 14, 0.62) 0%, rgba(12, 11, 10, 0.52) 55%, rgba(18, 16, 14, 0.58) 100%)',
+          textShadow: '0 1px 4px rgba(0, 0, 0, 0.85)',
+        }}
+      >
+        <button
+          onClick={handleToggleMacro}
+          className={`liquid-chip ${macroZoom ? 'is-active' : ''}`}
+          style={{ whiteSpace: 'nowrap' }}
+        >
+          {macroZoom ? <ZoomOut size={12} /> : <ZoomIn size={12} />}
+          <span>{macroZoom ? 'Общий план' : cfg.detailLabel}</span>
+        </button>
+
+        <button onClick={handleFlip180} className="liquid-chip" style={{ whiteSpace: 'nowrap' }}>
+          <FlipHorizontal2 size={12} />
+          <span>180°</span>
+        </button>
+
+        <div style={{ width: 1, height: 18, background: 'rgba(255,255,255,0.2)', margin: '0 2px' }} />
+
+        <button
+          onClick={() => stepZoom(0.35)}
+          className="liquid-chip"
+          title="Приблизить"
+          style={{ padding: '7px 9px' }}
+        >
+          <ZoomIn size={13} />
+        </button>
+        <button
+          onClick={() => stepZoom(-0.35)}
+          className="liquid-chip"
+          title="Отдалить"
+          style={{ padding: '7px 9px' }}
+        >
+          <ZoomOut size={13} />
+        </button>
       </div>
     </div>
   );
