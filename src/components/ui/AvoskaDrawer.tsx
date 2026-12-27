@@ -24,13 +24,13 @@ const QUICK_PICKS: QuickPick[] = [
     id: 'tin',
     title: 'Жестяной кейс «Вечный саркофаг»',
     price: 1976,
-    image: assetUrl('/images/merch-tin.jpg'),
+    image: assetUrl('/images/merch_sun_tin.jpg'),
   },
   {
     id: 'mug',
     title: 'Кружка-мерник «1 ч.л. без горки»',
     price: 1650,
-    image: assetUrl('/images/merch-mug.jpg'),
+    image: assetUrl('/images/merch_sun_mug.jpg'),
   },
 ];
 

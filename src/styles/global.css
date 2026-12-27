@@ -475,6 +475,140 @@ body {
   }
 }
 
+/* Split-flap subtle arrival animation */
+.split-flap-tile {
+  animation: flapDrop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes flapDrop {
+  from {
+    transform: translateY(-6px);
+    opacity: 0.72;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Sunlit Kinfolk Asymmetric Merch Collage (12-column editorial magazine layout) */
+.merch-collage-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 32px;
+  row-gap: 44px;
+  align-items: start;
+}
+
+.collage-hoodie {
+  grid-column: 1 / span 5;
+  grid-row: 1 / span 2;
+}
+
+.collage-mug {
+  grid-column: 6 / span 4;
+  grid-row: 1;
+}
+
+.collage-detail {
+  grid-column: 6 / span 4;
+  grid-row: 2;
+  margin-top: -8px;
+}
+
+.collage-tin {
+  grid-column: 10 / span 3;
+  grid-row: 1 / span 2;
+  margin-top: 72px;
+}
+
+.collage-tote {
+  grid-column: 2 / span 5;
+  grid-row: 3;
+  margin-top: 12px;
+}
+
+.collage-pack {
+  grid-column: 8 / span 4;
+  grid-row: 3;
+  margin-top: -28px;
+}
+
+.collage-photo-wrap {
+  width: 100%;
+  overflow: hidden;
+  background: #e5dccb;
+  border-radius: 3px;
+}
+
+.collage-photo-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.collage-item:hover .collage-photo-wrap img {
+  transform: scale(1.035);
+}
+
+.collage-caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(23, 20, 18, 0.14);
+}
+
+.collage-caption-minimal {
+  margin-top: 12px;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: #8c7e6d;
+}
+
+.collage-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: #171412;
+}
+
+.collage-sub {
+  font-size: 12.5px;
+  color: #6b6257;
+  margin-top: 4px;
+}
+
+.collage-add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(23, 20, 18, 0.28);
+  background: transparent;
+  color: #171412;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.collage-add-btn:hover {
+  background: #d4261e;
+  border-color: #d4261e;
+  color: #ffffff;
+}
+
 @media (max-width: 1024px) {
   .site-nav {
     padding: 0 20px;
@@ -495,5 +629,29 @@ body {
   .catalog-split {
     grid-template-columns: 1fr;
     gap: 32px;
+  }
+  .calc-console-grid {
+    grid-template-columns: 1fr !important;
+    gap: 28px !important;
+  }
+  .merch-collage-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+  .collage-hoodie,
+  .collage-mug,
+  .collage-detail,
+  .collage-tin,
+  .collage-tote,
+  .collage-pack {
+    grid-column: auto;
+    grid-row: auto;
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .merch-collage-grid {
+    grid-template-columns: 1fr;
   }
 }

@@ -81,13 +81,6 @@ const HOTSPOTS: Hotspot[] = [
   },
 ];
 
-interface PinPos {
-  id: number;
-  x: number;
-  y: number;
-  visible: boolean;
-}
-
 export const AnatomyGLBSection: React.FC = () => {
   const outerSectionRef = useRef<HTMLElement>(null);
   const mountRef = useRef<HTMLDivElement>(null);
@@ -95,7 +88,6 @@ export const AnatomyGLBSection: React.FC = () => {
   const [activeId, setActiveId] = useState<number>(1);
   const [flapOpen, setFlapOpen] = useState<boolean>(false);
   const [modelLoaded, setModelLoaded] = useState<boolean>(false);
-  const [pins, setPins] = useState<PinPos[]>([]);
 
   const targetRotRef = useRef({ x: 0.06, y: -0.34 });
   const isDraggingRef = useRef(false);
@@ -322,10 +314,6 @@ export const AnatomyGLBSection: React.FC = () => {
     );
     io.observe(container);
 
-    const anchorVecs = HOTSPOTS.map((h) => new THREE.Vector3(...h.anchor));
-    const worldVec = new THREE.Vector3();
-    const camDir = new THREE.Vector3();
-    let frame = 0;
     let rafId = 0;
     const startTime = performance.now();
 
@@ -344,27 +332,6 @@ export const AnatomyGLBSection: React.FC = () => {
       }
 
       renderer.render(scene, camera);
-
-      frame++;
-      if (frame % 2 === 0 && container) {
-        pivot.updateMatrixWorld();
-        const w = container.clientWidth;
-        const h = container.clientHeight;
-        const nextPins: PinPos[] = HOTSPOTS.map((spot, idx) => {
-          worldVec.copy(anchorVecs[idx]).applyMatrix4(pivot.matrixWorld);
-          const rel = worldVec.clone().sub(pivot.position).normalize();
-          camDir.copy(camera.position).sub(worldVec).normalize();
-          const facing = rel.dot(camDir) > -0.02;
-          const proj = worldVec.clone().project(camera);
-          return {
-            id: spot.id,
-            x: (proj.x * 0.5 + 0.5) * w,
-            y: (-proj.y * 0.5 + 0.5) * h,
-            visible: facing,
-          };
-        });
-        setPins(nextPins);
-      }
     };
 
     rafId = requestAnimationFrame(animate);
@@ -530,42 +497,6 @@ export const AnatomyGLBSection: React.FC = () => {
               ЗАГРУЗКА 3D-МОДЕЛИ ГОСТ 2156-76…
             </div>
           )}
-
-          {pins.map((pin) => {
-            const active = pin.id === activeId;
-            return (
-              <button
-                key={pin.id}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  const spot = HOTSPOTS.find((h) => h.id === pin.id);
-                  if (spot) selectSpot(spot);
-                }}
-                aria-label={`Деталь 0${pin.id}`}
-                style={{
-                  position: 'absolute',
-                  left: `${pin.x}px`,
-                  top: `${pin.y}px`,
-                  transform: `translate(-50%, -50%) scale(${active ? 1.18 : 1})`,
-                  opacity: pin.visible ? 1 : 0.14,
-                  width: 30,
-                  height: 30,
-                  borderRadius: '50%',
-                  border: active ? '1.5px solid #F7C916' : '1px solid rgba(244,241,234,0.55)',
-                  background: active ? '#F7C916' : 'rgba(12,12,11,0.78)',
-                  color: active ? '#11100F' : '#F4F1EA',
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: 10,
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  transition: 'background 0.2s ease, color 0.2s ease, transform 0.2s ease',
-                  zIndex: active ? 10 : 4,
-                }}
-              >
-                0{pin.id}
-              </button>
-            );
-          })}
         </div>
 
         {/* Bottom 6-Node Strip */}

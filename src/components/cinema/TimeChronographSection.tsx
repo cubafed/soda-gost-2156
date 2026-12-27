@@ -2,55 +2,47 @@ import React, { useEffect, useRef, useState } from 'react';
 import { assetUrl } from '../../utils/assetUrl';
 import { soundEngine } from '../../utils/soundEngine';
 
-interface EraChapter {
+interface EraScene {
   year: number;
-  tag: string;
+  eyebrow: string;
   titleTop: string;
   titleItalic: string;
-  fact: string;
-  gramsLeft: number;
-  gramsNote: string;
-  priceStamp: string;
+  story: string;
+  packNote: string;
   bgImage: string;
   filter: string;
 }
 
-const ERAS: EraChapter[] = [
+const ERAS: EraScene[] = [
   {
     year: 1976,
-    tag: 'СТАРТ СТАНДАРТА · СССР',
-    titleTop: 'РОЖДЕНИЕ',
-    titleItalic: 'ГОСТ 2156-76',
-    fact: 'Гранёный стакан в подстаканнике, эмалированный чайник в горошек и свежая пачка соды из Стерлитамака за десять копеек.',
-    gramsLeft: 500,
-    gramsNote: '100% · ТОЛЬКО С ЗАВОДА',
-    priceStamp: 'ЦЕНА 10 КОП.',
+    eyebrow: 'СССР · СТАРТ ГОСТ 2156-76',
+    titleTop: 'ДЕСЯТЬ КОПЕЕК',
+    titleItalic: 'и полная пачка.',
+    story: 'Гранёный стакан в подстаканнике, эмалированный чайник в горошек и свежая картонная коробка из Стерлитамака.',
+    packNote: '500 г · только с завода',
     bgImage: '/images/era-1976.jpg',
-    filter: 'brightness(0.56) sepia(0.18) contrast(1.06)',
+    filter: 'brightness(0.76) sepia(0.12) contrast(1.04)',
   },
   {
     year: 1996,
-    tag: 'ЕДИНСТВЕННЫЙ РЕДИЗАЙН · 16°',
-    titleTop: 'ХУДОЖНИК',
-    titleItalic: 'наклоняет знак',
-    fact: 'Константин Суздальцев поворачивает надпись «Сода пищевая» под углом 16° и добавляет тонкую оранжевую линию внутрь рамки.',
-    gramsLeft: 360,
-    gramsNote: '72% · ПЕРЕЖИЛА ОДИН ПЕРЕЕЗД',
-    priceStamp: 'НАКЛОН 16° · 21 PAP',
+    eyebrow: 'РЕДИЗАЙН К. СУЗДАЛЬЦЕВА',
+    titleTop: 'НАКЛОН 16°',
+    titleItalic: 'и оранжевая линия.',
+    story: 'Единственное обновление за полвека: надпись «Сода пищевая» ложится по диагонали, а внутри рамки появляется тёплый оранжевый штрих.',
+    packNote: '360 г · пережила первый переезд',
     bgImage: '/images/manifesto-macro.jpg',
-    filter: 'brightness(0.46) contrast(1.08)',
+    filter: 'brightness(0.68) contrast(1.06)',
   },
   {
     year: 2026,
-    tag: 'ПОЛВЕКА НА ПОЛКЕ · СЕГОДНЯ',
+    eyebrow: 'ПОЛВЕКА БЕЗ ИЗМЕНЕНИЙ',
     titleTop: 'МАКБУК, МАТЧА',
-    titleItalic: 'и вечный ГОСТ',
-    fact: 'Дизайнеры двенадцать раз упростили смартфоны, логотипы и кухни вокруг — но тронуть эту картонную пачку так никто и не посмел.',
-    gramsLeft: 240,
-    gramsNote: '48% · ПОЛОВИНА ВСЁ ЕЩЁ ВНУТРИ',
-    priceStamp: '50 ЛЕТ БЕЗ РЕДИЗАЙНА',
+    titleItalic: 'и всё та же пачка.',
+    story: 'Вокруг двенадцать раз упростили телефоны, логотипы и кухни — но тронуть эту картонную коробку так никто и не посмел.',
+    packNote: '240 г · половина всё ещё на месте',
     bgImage: '/images/era-2026.jpg',
-    filter: 'brightness(0.54) contrast(1.04)',
+    filter: 'brightness(0.74) contrast(1.04)',
   },
 ];
 
@@ -58,8 +50,8 @@ export const TimeChronographSection: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const bgLayerRefs = useRef<(HTMLDivElement | null)[]>([]);
   const bgImgRefs = useRef<(HTMLImageElement | null)[]>([]);
-  const yearNumRef = useRef<HTMLDivElement>(null);
-  const meterBarRef = useRef<HTMLDivElement>(null);
+  const yearRef = useRef<HTMLDivElement>(null);
+  const lineFillRef = useRef<HTMLDivElement>(null);
 
   const [activeIdx, setActiveIdx] = useState(0);
   const activeIdxRef = useRef(0);
@@ -72,7 +64,6 @@ export const TimeChronographSection: React.FC = () => {
       const scrollable = Math.max(1, el.offsetHeight - window.innerHeight);
       const p = Math.max(0, Math.min(1, -rect.top / scrollable));
 
-      // Horizontal film-curtain wipe between eras (left-to-right sweep like a chronograph shutter)
       const w1 = Math.max(0, Math.min(1, (p - 0.22) / 0.24));
       const w2 = Math.max(0, Math.min(1, (p - 0.6) / 0.24));
 
@@ -83,23 +74,17 @@ export const TimeChronographSection: React.FC = () => {
         bgLayerRefs.current[2].style.clipPath = `inset(0 ${(1 - w2) * 100}% 0 0)`;
       }
 
-      // Gentle atmospheric zoom
       bgImgRefs.current.forEach((img, idx) => {
         if (!img) return;
         const local = idx === 0 ? p : idx === 1 ? w1 : w2;
-        img.style.transform = `scale(${1.03 + local * 0.06})`;
+        img.style.transform = `scale(${1.02 + local * 0.06})`;
       });
 
-      // Continuous live ticking year 1976 -> 2026!
-      const liveYear = Math.round(1976 + p * 50);
-      if (yearNumRef.current) {
-        yearNumRef.current.textContent = String(liveYear);
+      if (yearRef.current) {
+        yearRef.current.textContent = String(Math.round(1976 + p * 50));
       }
-
-      // Continuous live soda remaining level 100% -> 48%
-      const levelPct = Math.round(100 - p * 52);
-      if (meterBarRef.current) {
-        meterBarRef.current.style.height = `${levelPct}%`;
+      if (lineFillRef.current) {
+        lineFillRef.current.style.width = `${Math.round(p * 100)}%`;
       }
 
       const nextIdx = p < 0.34 ? 0 : p < 0.72 ? 1 : 2;
@@ -138,9 +123,9 @@ export const TimeChronographSection: React.FC = () => {
       style={{
         position: 'relative',
         width: '100%',
-        height: '250vh',
-        background: '#151311',
-        color: '#F2EBE0',
+        height: '240vh',
+        background: '#171412',
+        color: '#F4EEE2',
       }}
     >
       <div
@@ -149,12 +134,12 @@ export const TimeChronographSection: React.FC = () => {
           top: 0,
           width: '100%',
           height: '100vh',
-          minHeight: 680,
+          minHeight: 650,
           overflow: 'hidden',
-          background: '#151311',
+          background: '#171412',
         }}
       >
-        {/* Background Era Plates — clean horizontal curtain wipes, ZERO pasted-on giant collage */}
+        {/* Pure Full-Bleed Atmospheric Era Cinema — ZERO drafting grids, ZERO black vitrine boxes */}
         {ERAS.map((item, idx) => (
           <div
             key={item.year}
@@ -186,275 +171,149 @@ export const TimeChronographSection: React.FC = () => {
           </div>
         ))}
 
-        {/* Editorial Vignette */}
+        {/* Soft Film Gradient ONLY on top & bottom edges so the room scene breathes */}
         <div
           style={{
             position: 'absolute',
             inset: 0,
             background:
-              'radial-gradient(ellipse 75% 75% at 50% 50%, rgba(21,19,17,0.18) 0%, rgba(21,19,17,0.78) 100%)',
+              'linear-gradient(180deg, rgba(20,17,15,0.68) 0%, rgba(20,17,15,0.06) 34%, rgba(20,17,15,0.1) 58%, rgba(20,17,15,0.88) 100%)',
             pointerEvents: 'none',
             zIndex: 5,
           }}
         />
 
-        {/* Viewport-Safe Architectural Chronograph Grid */}
+        {/* Pure Editorial Cinema Overlay */}
         <div
           style={{
             position: 'relative',
             zIndex: 8,
             height: '100%',
-            padding: '78px 44px 32px',
+            padding: '82px 44px 36px',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
           }}
         >
-          {/* Top Bar: Header + Ticking Live Year Odometer */}
+          {/* Top Row: Subtle Era Caption + Clean Year Switcher */}
           <div
             style={{
               display: 'flex',
               justifyContent: 'space-between',
-              alignItems: 'flex-start',
-              gap: 24,
+              alignItems: 'center',
+              gap: 20,
               flexWrap: 'wrap',
             }}
           >
-            <div>
-              <div className="t-mono" style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.13em', color: '#F5C71A', marginBottom: 8 }}>
-                ХРОНОГРАФ · 1976 → 2026 · {era.tag}
-              </div>
-              <h2
-                key={era.year}
-                className="t-display fade-in-up"
-                style={{
-                  fontSize: 'clamp(36px, 5.2vw, 74px)',
-                  fontWeight: 700,
-                  lineHeight: 0.92,
-                  letterSpacing: '-0.02em',
-                }}
-              >
-                {era.titleTop}{' '}
-                <span className="t-serif-italic" style={{ color: '#F5C71A' }}>
-                  {era.titleItalic}
-                </span>
-              </h2>
-            </div>
+            <span className="t-mono" style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.13em', color: '#F5C71A' }}>
+              {era.eyebrow}
+            </span>
 
-            <div style={{ textAlign: 'right' }}>
-              <div
-                ref={yearNumRef}
-                className="t-display"
-                style={{
-                  fontSize: 'clamp(52px, 6.8vw, 96px)',
-                  fontWeight: 700,
-                  lineHeight: 0.85,
-                  color: '#F2EBE0',
-                  letterSpacing: '-0.02em',
-                }}
-              >
-                1976
-              </div>
-              <div
-                className="t-mono"
-                style={{
-                  fontSize: 10.5,
-                  letterSpacing: '0.12em',
-                  color: '#F5C71A',
-                  marginTop: 8,
-                }}
-              >
-                {era.priceStamp}
-              </div>
-            </div>
-          </div>
-
-          {/* Center Museum Specimen Capsule — True 75x125mm Scale Box Framed Deliberately as an Archival Artifact */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 36,
-              flex: 1,
-              minHeight: 0,
-              padding: '12px 0',
-            }}
-          >
-            {/* Left Registration Scale (fixed width so center capsule stays pixel-locked) */}
-            <div
-              className="t-mono"
-              style={{
-                width: 240,
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'flex-end',
-                gap: 6,
-                fontSize: 10,
-                color: 'rgba(242,235,224,0.62)',
-                letterSpacing: '0.1em',
-                textAlign: 'right',
-              }}
-            >
-              <span>75 × 45 × 125 ММ</span>
-              <span style={{ color: '#F2EBE0' }}>ЭКСПОНАТ НЕПОДВИЖЕН</span>
-              <span>ЭПОХА МЕНЯЕТСЯ ВОКРУГ</span>
-            </div>
-
-            {/* Museum Glass Vitrine Frame holding the authentic Cycles cutout cleanly */}
-            <div
-              style={{
-                position: 'relative',
-                width: 'min(260px, 31vh)',
-                height: 'min(370px, 47vh)',
-                border: '1px solid rgba(242,235,224,0.28)',
-                background: 'radial-gradient(circle at 50% 52%, rgba(34,29,25,0.82) 0%, rgba(18,16,14,0.94) 100%)',
-                backdropFilter: 'blur(10px)',
-                padding: '16px 14px 14px',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                overflow: 'hidden',
-                boxShadow: '0 24px 60px rgba(0,0,0,0.48)',
-              }}
-            >
-              {/* Corner Registration Crosshairs */}
-              <span className="reg-mark" style={{ position: 'absolute', top: 4, left: 6, color: '#F5C71A', zIndex: 3 }}>+</span>
-              <span className="reg-mark" style={{ position: 'absolute', top: 4, right: 6, color: '#F5C71A', zIndex: 3 }}>+</span>
-              <span className="reg-mark" style={{ position: 'absolute', bottom: 4, left: 6, color: '#F5C71A', zIndex: 3 }}>+</span>
-              <span className="reg-mark" style={{ position: 'absolute', bottom: 4, right: 6, color: '#F5C71A', zIndex: 3 }}>+</span>
-
-              <div
-                style={{
-                  width: '100%',
-                  flex: 1,
-                  display: 'grid',
-                  placeItems: 'center',
-                  overflow: 'hidden',
-                }}
-              >
-                <img
-                  src={assetUrl('/images/pack_locked_cutout.png')}
-                  alt="Пачка Соды пищевой ГОСТ 2156-76"
-                  style={{
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'contain',
-                    transform: 'scale(1.92)',
-                    filter: 'drop-shadow(0 16px 24px rgba(0,0,0,0.55))',
-                  }}
-                />
-              </div>
-              <div
-                className="t-mono"
-                style={{
-                  fontSize: 9.5,
-                  letterSpacing: '0.12em',
-                  color: 'rgba(242,235,224,0.72)',
-                  marginTop: 6,
-                  zIndex: 2,
-                }}
-              >
-                ГОСТ 2156-76 · ОРИГИНАЛ
-              </div>
-            </div>
-
-            {/* Right Live Soda Weight Gauge (fixed width so center capsule stays pixel-locked) */}
-            <div style={{ width: 240, display: 'flex', alignItems: 'center', gap: 14 }}>
-              <div
-                style={{
-                  width: 8,
-                  height: 150,
-                  border: '1px solid rgba(242,235,224,0.34)',
-                  display: 'flex',
-                  alignItems: 'flex-end',
-                  padding: 1,
-                }}
-              >
-                <div
-                  ref={meterBarRef}
-                  style={{
-                    width: '100%',
-                    height: '100%',
-                    background: 'linear-gradient(180deg, #F5C71A 0%, #D4261E 100%)',
-                    transition: 'height 0.1s linear',
-                  }}
-                />
-              </div>
-              <div className="t-mono" style={{ fontSize: 10.5, lineHeight: 1.55 }}>
-                <div style={{ color: 'rgba(242,235,224,0.52)', fontSize: 9.5 }}>ОСТАТОК В ПАЧКЕ</div>
-                <div style={{ fontSize: 18, fontWeight: 700, color: '#F5C71A' }}>{era.gramsLeft} Г</div>
-                <div style={{ color: 'rgba(242,235,224,0.75)', fontSize: 9.5 }}>{era.gramsNote}</div>
-              </div>
-            </div>
-          </div>
-
-          {/* Bottom Bar: Era Story + 3 Interactive Era Tabs */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'flex-end',
-                gap: 24,
-                flexWrap: 'wrap',
-              }}
-            >
-              <p
-                key={`fact-${era.year}`}
-                className="fade-in-up"
-                style={{
-                  fontSize: 15,
-                  lineHeight: 1.58,
-                  maxWidth: 560,
-                  color: 'rgba(242,235,224,0.88)',
-                }}
-              >
-                {era.fact}
-              </p>
-              <span className="t-mono" style={{ fontSize: 10.5, letterSpacing: '0.1em', color: 'rgba(242,235,224,0.58)' }}>
-                СКРОЛЛЬТЕ ДЛЯ ПРОЛЁТА ВО ВРЕМЕНИ ↓
-              </span>
-            </div>
-
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-                borderTop: '1px solid rgba(242,235,224,0.2)',
-              }}
-            >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 26 }}>
               {ERAS.map((item, idx) => {
                 const isCur = idx === activeIdx;
                 return (
                   <button
                     key={item.year}
                     onClick={() => jumpToEra(idx)}
+                    className="t-mono"
                     style={{
-                      background: isCur ? 'rgba(245,199,26,0.12)' : 'transparent',
+                      background: 'none',
                       border: 'none',
-                      borderTop: isCur ? '2px solid #F5C71A' : '2px solid transparent',
-                      color: isCur ? '#F2EBE0' : 'rgba(242,235,224,0.52)',
-                      padding: '14px 16px 8px',
-                      textAlign: 'left',
+                      borderBottom: isCur ? '2px solid #F5C71A' : '2px solid transparent',
+                      color: isCur ? '#F4EEE2' : 'rgba(244,238,226,0.52)',
+                      padding: '4px 0',
+                      fontSize: 12,
+                      fontWeight: isCur ? 700 : 500,
+                      letterSpacing: '0.09em',
                       cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'baseline',
-                      justifyContent: 'space-between',
-                      gap: 12,
-                      transition: 'all 0.2s ease',
+                      transition: 'color 0.2s ease',
                     }}
                   >
-                    <span className="t-display" style={{ fontSize: 22, fontWeight: 700, color: isCur ? '#F5C71A' : 'inherit' }}>
-                      {item.year}
-                    </span>
-                    <span className="t-mono" style={{ fontSize: 10, letterSpacing: '0.09em' }}>
-                      {item.gramsLeft} Г · {idx === 0 ? 'СССР' : idx === 1 ? 'РЕДИЗАЙН 16°' : '50 ЛЕТ'}
-                    </span>
+                    {item.year}
                   </button>
                 );
               })}
+            </div>
+          </div>
+
+          {/* Bottom Cinema Lockup: Monumental Live Ticking Year + Poetic Story */}
+          <div>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'flex-end',
+                gap: 36,
+                flexWrap: 'wrap',
+                marginBottom: 22,
+              }}
+            >
+              <div>
+                <div
+                  ref={yearRef}
+                  className="t-display"
+                  style={{
+                    fontSize: 'clamp(72px, 11.5vw, 168px)',
+                    fontWeight: 700,
+                    lineHeight: 0.82,
+                    letterSpacing: '-0.03em',
+                    color: 'rgba(244,238,226,0.94)',
+                    marginBottom: 14,
+                  }}
+                >
+                  1976
+                </div>
+                <h2
+                  key={era.year}
+                  className="t-display fade-in-up"
+                  style={{
+                    fontSize: 'clamp(30px, 4.4vw, 62px)',
+                    fontWeight: 700,
+                    lineHeight: 0.94,
+                    letterSpacing: '-0.02em',
+                  }}
+                >
+                  {era.titleTop}{' '}
+                  <span className="t-serif-italic" style={{ color: '#F5C71A' }}>
+                    {era.titleItalic}
+                  </span>
+                </h2>
+              </div>
+
+              <div
+                key={`story-${era.year}`}
+                className="fade-in-up"
+                style={{ maxWidth: 420 }}
+              >
+                <p style={{ fontSize: 15.5, lineHeight: 1.62, color: 'rgba(244,238,226,0.9)', marginBottom: 14 }}>
+                  {era.story}
+                </p>
+                <div
+                  className="t-serif-italic"
+                  style={{
+                    fontSize: 21,
+                    color: '#F5C71A',
+                  }}
+                >
+                  {era.packNote}
+                </div>
+              </div>
+            </div>
+
+            {/* Minimal 1px Cinema Timeline Scrub Line */}
+            <div style={{ width: '100%', height: 1, background: 'rgba(244,238,226,0.22)', position: 'relative' }}>
+              <div
+                ref={lineFillRef}
+                style={{
+                  position: 'absolute',
+                  left: 0,
+                  top: -1,
+                  height: 3,
+                  width: '0%',
+                  background: '#F5C71A',
+                }}
+              />
             </div>
           </div>
         </div>
