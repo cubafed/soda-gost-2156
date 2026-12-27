@@ -1,9 +1,38 @@
-// Procedural Web Audio API Foley Engine — zero external audio dependencies
+// Hybrid Real Foley + Procedural Web Audio Fallback Engine
+// Uses real CC0 / public-domain MP3 recordings in /public/audio/ via assetUrl()
+
+import { assetUrl } from './assetUrl';
+
+type SoundKey =
+  | 'cardboard-open'
+  | 'soda-fizz'
+  | 'powder-pour'
+  | 'flap-click'
+  | 'barcode-beep';
+
+const AUDIO_PATHS: Record<SoundKey, string> = {
+  'cardboard-open': '/audio/cardboard-open.mp3',
+  'soda-fizz': '/audio/soda-fizz.mp3',
+  'powder-pour': '/audio/powder-pour.mp3',
+  'flap-click': '/audio/flap-click.mp3',
+  'barcode-beep': '/audio/barcode-beep.mp3',
+};
 
 class SodaSoundEngine {
   private ctx: AudioContext | null = null;
   private enabled = false;
   private noiseBuffer: AudioBuffer | null = null;
+  private buffers: Partial<Record<SoundKey, AudioBuffer>> = {};
+  private rawCache: Partial<Record<SoundKey, ArrayBuffer>> = {};
+  private loadingStarted = false;
+  private decodingStarted = false;
+
+  constructor() {
+    // Lightly prefetch 79 KB of real MP3 foley in the background so first tap is instant
+    if (typeof window !== 'undefined') {
+      this.prefetchRaw();
+    }
+  }
 
   public isEnabled(): boolean {
     return this.enabled;
@@ -12,16 +41,75 @@ class SodaSoundEngine {
   public setEnabled(val: boolean): void {
     this.enabled = val;
     if (val) {
-      this.ensureContext();
-      this.playToggleClick();
+      const ctx = this.ensureContext();
+      if (ctx) {
+        this.decodeAll(ctx).then(() => {
+          this.playToggleClick();
+        });
+      }
     }
+  }
+
+  private prefetchRaw(): void {
+    if (this.loadingStarted) return;
+    this.loadingStarted = true;
+    (Object.keys(AUDIO_PATHS) as SoundKey[]).forEach((key) => {
+      const url = assetUrl(AUDIO_PATHS[key]);
+      fetch(url)
+        .then((res) => (res.ok ? res.arrayBuffer() : null))
+        .then((buf) => {
+          if (buf) {
+            this.rawCache[key] = buf;
+            if (this.ctx && !this.buffers[key]) {
+              this.decodeOne(this.ctx, key, buf);
+            }
+          }
+        })
+        .catch(() => {});
+    });
+  }
+
+  private async decodeOne(ctx: AudioContext, key: SoundKey, raw: ArrayBuffer): Promise<void> {
+    try {
+      // Slice copy because decodeAudioData detaches the ArrayBuffer
+      const decoded = await ctx.decodeAudioData(raw.slice(0));
+      this.buffers[key] = decoded;
+    } catch {
+      // Fallback stays procedural if decode fails
+    }
+  }
+
+  private async decodeAll(ctx: AudioContext): Promise<void> {
+    if (this.decodingStarted) return;
+    this.decodingStarted = true;
+    this.prefetchRaw();
+
+    const tasks = (Object.keys(AUDIO_PATHS) as SoundKey[]).map(async (key) => {
+      if (this.buffers[key]) return;
+      let raw = this.rawCache[key];
+      if (!raw) {
+        try {
+          const res = await fetch(assetUrl(AUDIO_PATHS[key]));
+          if (!res.ok) return;
+          raw = await res.arrayBuffer();
+          this.rawCache[key] = raw;
+        } catch {
+          return;
+        }
+      }
+      await this.decodeOne(ctx, key, raw);
+    });
+
+    await Promise.allSettled(tasks);
   }
 
   private ensureContext(): AudioContext | null {
     if (!this.enabled) return null;
     if (typeof window === 'undefined') return null;
     if (!this.ctx) {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (!AudioCtx) return null;
       this.ctx = new AudioCtx();
     }
@@ -38,11 +126,39 @@ class SodaSoundEngine {
       }
       this.noiseBuffer = buffer;
     }
+    if (!this.decodingStarted && this.ctx) {
+      this.decodeAll(this.ctx).catch(() => {});
+    }
     return this.ctx;
   }
 
-  // Cardboard pack landing thump + subtle internal powder rustle
+  private playSample(
+    key: SoundKey,
+    volume = 0.8,
+    playbackRate = 1.0,
+    jitter = 0.03
+  ): boolean {
+    const ctx = this.ensureContext();
+    if (!ctx) return true; // Muted: treat as handled
+    const buffer = this.buffers[key];
+    if (!buffer) return false;
+
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    const rateOffset = jitter > 0 ? (Math.random() * 2 - 1) * jitter : 0;
+    src.playbackRate.value = Math.max(0.5, playbackRate + rateOffset);
+
+    const gain = ctx.createGain();
+    gain.gain.value = volume;
+
+    src.connect(gain).connect(ctx.destination);
+    src.start(ctx.currentTime);
+    return true;
+  }
+
+  // Cardboard pack landing thump + closing tuck
   public playCardboardThump(): void {
+    if (this.playSample('cardboard-open', 0.62, 0.82, 0.04)) return;
     const ctx = this.ensureContext();
     if (!ctx || !this.noiseBuffer) return;
     const now = ctx.currentTime;
@@ -57,23 +173,11 @@ class SodaSoundEngine {
     osc.connect(oscGain).connect(ctx.destination);
     osc.start(now);
     osc.stop(now + 0.19);
-
-    const noise = ctx.createBufferSource();
-    noise.buffer = this.noiseBuffer;
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(950, now);
-    filter.Q.setValueAtTime(1.4, now);
-    const nGain = ctx.createGain();
-    nGain.gain.setValueAtTime(0.08, now + 0.02);
-    nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-    noise.connect(filter).connect(nGain).connect(ctx.destination);
-    noise.start(now + 0.02);
-    noise.stop(now + 0.25);
   }
 
-  // Crisp cardboard tuck-in flap snap
+  // Crisp real cardboard flap opening snap
   public playFlapSnap(): void {
+    if (this.playSample('cardboard-open', 0.82, 1.0, 0.03)) return;
     const ctx = this.ensureContext();
     if (!ctx || !this.noiseBuffer) return;
     const now = ctx.currentTime;
@@ -93,8 +197,9 @@ class SodaSoundEngine {
     noise.stop(now + 0.12);
   }
 
-  // Mechanical Soviet toggle switch
+  // Real tactile mechanical click / cardboard flap tick
   public playToggleClick(): void {
+    if (this.playSample('flap-click', 0.64, 1.02, 0.05)) return;
     const ctx = this.ensureContext();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -110,8 +215,9 @@ class SodaSoundEngine {
     osc.stop(now + 0.045);
   }
 
-  // Fine crystal pour / morphing whoosh
+  // Real fine crystalline powder pour
   public playCrystalPour(): void {
+    if (this.playSample('powder-pour', 0.78, 1.0, 0.04)) return;
     const ctx = this.ensureContext();
     if (!ctx || !this.noiseBuffer) return;
     const now = ctx.currentTime;
@@ -129,8 +235,9 @@ class SodaSoundEngine {
     noise.stop(now + 0.58);
   }
 
-  // Effervescent ASMR CO2 fizz burst
-  public playFizzBurst(duration = 1.1): void {
+  // Real ASMR effervescent CO2 fizz burst
+  public playFizzBurst(duration = 1.4): void {
+    if (this.playSample('soda-fizz', 0.85, 1.0, 0.02)) return;
     const ctx = this.ensureContext();
     if (!ctx || !this.noiseBuffer) return;
     const now = ctx.currentTime;
@@ -158,38 +265,32 @@ class SodaSoundEngine {
     noise.stop(now + duration + 0.05);
   }
 
-  // Heavy rubber GOST passport stamp slam
+  // Heavy rubber OTK GOST passport stamp slam (real click pitched deep + thud)
   public playRubberStamp(): void {
+    const playedSample = this.playSample('flap-click', 0.88, 0.66, 0.03);
     const ctx = this.ensureContext();
-    if (!ctx || !this.noiseBuffer) return;
+    if (!ctx) return;
     const now = ctx.currentTime;
 
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(165, now);
-    osc.frequency.exponentialRampToValueAtTime(38, now + 0.12);
-    gain.gain.setValueAtTime(0.4, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+    osc.frequency.setValueAtTime(150, now);
+    osc.frequency.exponentialRampToValueAtTime(40, now + 0.11);
+    gain.gain.setValueAtTime(playedSample ? 0.24 : 0.38, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
     osc.connect(gain).connect(ctx.destination);
     osc.start(now);
-    osc.stop(now + 0.17);
-
-    const noise = ctx.createBufferSource();
-    noise.buffer = this.noiseBuffer;
-    const lp = ctx.createBiquadFilter();
-    lp.type = 'lowpass';
-    lp.frequency.setValueAtTime(1400, now);
-    const nGain = ctx.createGain();
-    nGain.gain.setValueAtTime(0.15, now);
-    nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-    noise.connect(lp).connect(nGain).connect(ctx.destination);
-    noise.start(now);
-    noise.stop(now + 0.09);
+    osc.stop(now + 0.16);
   }
 
   // Material-specific merch switch sound
   public playMerchSound(kind: 'tin' | 'hoodie' | 'tote' | 'mug'): void {
+    if (kind === 'hoodie' || kind === 'tote') {
+      this.playFlapSnap();
+      return;
+    }
+    this.playSample('flap-click', 0.45, kind === 'tin' ? 1.25 : 0.92, 0.04);
     const ctx = this.ensureContext();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -200,7 +301,7 @@ class SodaSoundEngine {
       osc.type = 'sine';
       osc.frequency.setValueAtTime(1180, now);
       osc.frequency.exponentialRampToValueAtTime(840, now + 0.22);
-      gain.gain.setValueAtTime(0.13, now);
+      gain.gain.setValueAtTime(0.1, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
       osc.connect(gain).connect(ctx.destination);
       osc.start(now);
@@ -211,18 +312,17 @@ class SodaSoundEngine {
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(640, now);
       osc.frequency.exponentialRampToValueAtTime(590, now + 0.16);
-      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.setValueAtTime(0.12, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
       osc.connect(gain).connect(ctx.destination);
       osc.start(now);
       osc.stop(now + 0.19);
-    } else {
-      this.playFlapSnap();
     }
   }
 
-  // Classic checkout barcode scanner beep
+  // Real checkout barcode scanner beep
   public playBarcodeBeep(): void {
+    if (this.playSample('barcode-beep', 0.62, 1.0, 0.01)) return;
     const ctx = this.ensureContext();
     if (!ctx) return;
     const now = ctx.currentTime;

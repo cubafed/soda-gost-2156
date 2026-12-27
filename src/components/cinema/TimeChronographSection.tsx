@@ -16,7 +16,7 @@ const ERAS: EraScene[] = [
   {
     year: 1976,
     eyebrow: 'СССР · СТАРТ ГОСТ 2156-76',
-    titleTop: 'ДЕСЯТЬ КОПЕЕК',
+    titleTop: 'Десять копеек',
     titleItalic: 'и полная пачка.',
     story: 'Гранёный стакан в подстаканнике, эмалированный чайник в горошек и свежая картонная коробка из Стерлитамака.',
     packNote: '500 г · только с завода',
@@ -25,7 +25,7 @@ const ERAS: EraScene[] = [
   {
     year: 1996,
     eyebrow: 'РЕДИЗАЙН К. СУЗДАЛЬЦЕВА',
-    titleTop: 'НАКЛОН 16°',
+    titleTop: 'Наклон 16°',
     titleItalic: 'и оранжевая линия.',
     story: 'Единственное обновление за полвека: надпись «Сода пищевая» ложится по диагонали, а внутри рамки появляется тёплый оранжевый штрих.',
     packNote: '360 г · пережила первый переезд',
@@ -34,7 +34,7 @@ const ERAS: EraScene[] = [
   {
     year: 2026,
     eyebrow: 'ПОЛВЕКА БЕЗ ИЗМЕНЕНИЙ',
-    titleTop: 'МАКБУК, МАТЧА',
+    titleTop: 'Макбук, матча',
     titleItalic: 'и всё та же пачка.',
     story: 'Вокруг двенадцать раз упростили телефоны, логотипы и кухни — но тронуть эту картонную коробку так никто и не посмел.',
     packNote: '240 г · половина всё ещё на месте',
@@ -245,11 +245,11 @@ export const TimeChronographSection: React.FC = () => {
               <div>
                 <div
                   ref={yearRef}
-                  className="t-display"
+                  className="t-tech"
                   style={{
-                    fontSize: 'clamp(64px, 10vw, 148px)',
+                    fontSize: 'clamp(64px, 9.5vw, 138px)',
                     fontWeight: 700,
-                    lineHeight: 0.82,
+                    lineHeight: 0.84,
                     letterSpacing: '-0.03em',
                     color: 'rgba(244,238,226,0.96)',
                     marginBottom: 12,
@@ -262,13 +262,10 @@ export const TimeChronographSection: React.FC = () => {
                   className="t-display fade-in-up"
                   style={{
                     fontSize: 'clamp(28px, 4vw, 56px)',
-                    fontWeight: 700,
-                    lineHeight: 0.94,
-                    letterSpacing: '-0.02em',
                   }}
                 >
                   {era.titleTop}{' '}
-                  <span className="t-serif-italic" style={{ color: '#F5C71A' }}>
+                  <span className="t-soda-italic" style={{ color: '#F5C518' }}>
                     {era.titleItalic}
                   </span>
                 </h2>

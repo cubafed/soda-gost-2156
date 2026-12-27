@@ -179,15 +179,12 @@ export const FizzCinemaSection: React.FC<FizzCinemaSectionProps> = ({ onEnsureSo
               <h2
                 className="t-display"
                 style={{
-                  fontSize: 'clamp(42px, 6.8vw, 96px)',
-                  fontWeight: 700,
-                  lineHeight: 0.9,
-                  letterSpacing: '-0.02em',
+                  fontSize: 'clamp(40px, 6.2vw, 88px)',
                 }}
               >
-                САМЫЙ УЗНАВАЕМЫЙ
+                Самый узнаваемый
                 <br />
-                <span className="t-serif-italic" style={{ color: '#F5C71A' }}>
+                <span className="t-soda-italic" style={{ color: '#F5C518' }}>
                   звук на кухне.
                 </span>
               </h2>

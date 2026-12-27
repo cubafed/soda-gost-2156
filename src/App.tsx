@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Volume2, VolumeX, ArrowUp } from 'lucide-react';
 
+import { PackOpeningPreloader } from './components/cinema/PackOpeningPreloader';
 import { HeroCinemaSection } from './components/cinema/HeroCinemaSection';
 import { TimeChronographSection } from './components/cinema/TimeChronographSection';
 import { AnatomyGLBSection } from './components/cinema/AnatomyGLBSection';
@@ -84,6 +85,9 @@ export default function App() {
 
   return (
     <div id="top">
+      {/* 3D Cardboard Flap Opening Preloader */}
+      <PackOpeningPreloader />
+
       <div className="paper-grain-overlay" aria-hidden="true" />
 
       {/* =====================================================================
@@ -99,9 +103,9 @@ export default function App() {
           }}
         >
           <span className="brand-tri-bar" aria-hidden="true">
-            <span style={{ background: '#D4261E' }} />
-            <span style={{ background: '#F5C71A' }} />
-            <span style={{ background: '#EB641D' }} />
+            <span style={{ background: '#D6281E' }} />
+            <span style={{ background: '#F5C518' }} />
+            <span style={{ background: '#E86F1F' }} />
           </span>
           <span>Сода · ГОСТ 2156-76</span>
         </a>
@@ -112,7 +116,7 @@ export default function App() {
             <li><a href="#anatomy" onClick={(e) => { e.preventDefault(); scrollTo('anatomy'); }}>Анатомия 360°</a></li>
             <li><a href="#uses" onClick={(e) => { e.preventDefault(); scrollTo('uses'); }}>Применение</a></li>
             <li><a href="#fizz" onClick={(e) => { e.preventDefault(); scrollTo('fizz'); }}>Шипение</a></li>
-            <li><a href="#calculator" onClick={(e) => { e.preventDefault(); scrollTo('calculator'); }}>Табло 2063</a></li>
+            <li><a href="#calculator" onClick={(e) => { e.preventDefault(); scrollTo('calculator'); }}>Прибор ОТК</a></li>
             <li><a href="#merch" onClick={(e) => { e.preventDefault(); scrollTo('merch'); }}>Архив 1976</a></li>
           </ul>
         </nav>
@@ -137,10 +141,10 @@ export default function App() {
       {/* 1. SCROLL-DRIVEN 120-FRAME CYCLES HERO + 60-FRAME CRYSTAL BURST */}
       <HeroCinemaSection onJumpToAnatomy={() => scrollTo('chronograph')} />
 
-      {/* 2. CLEAN CINEMA TIME FLIGHT 1976 → 1996 → 2026 (ZERO DRAFTING STYLE) */}
+      {/* 2. PHYSICALLY RELIT 1976 → 1996 → 2026 TABLE CHRONOGRAPH */}
       <TimeChronographSection />
 
-      {/* 3. 120FPS SCROLL-DRIVEN BLENDER GLB 360° ANATOMY (ZERO NUMBERED PINS) */}
+      {/* 3. 120FPS SCROLL-DRIVEN BLENDER GLB 360° ANATOMY */}
       <AnatomyGLBSection />
 
       {/* 4. SCROLL-DRIVEN USES CINEMA (PANCAKES → CLEANING → ECO) */}
@@ -149,217 +153,271 @@ export default function App() {
       {/* 5. 120-FRAME SCROLL-DRIVEN MANTAFLOW FIZZ */}
       <FizzCinemaSection onEnsureSound={ensureSound} />
 
-      {/* 6. REDESIGNED SPLIT-FLAP ETERNITY BOARD CALCULATOR */}
+      {/* 6. ANTI-SLOP OTK INSTRUMENT SPLIT-FLAP CALCULATOR */}
       <TestamentCalculator onOpenModal={(res) => setPassportModal(res)} />
 
-      {/* 7. SUNLIT KINFOLK 6-FRAME MERCH COLLAGE */}
+      {/* 7. SCROLL-DRIVEN 4-OBJECT SHOWCASE + ASYMMETRIC POSYLTORG ORDER SHEET */}
       <MerchCollageSection onAddToCart={addToCart} />
 
       {/* =====================================================================
-          8. COMPLETELY REDESIGNED POSTER FOOTER — LIGHT WARM CARDBOARD MONUMENT
+          8. ANTI-SLOP FOOTER — AUTHENTIC CARDBOARD PACK CARTOUCHE & BOTTOM FLAP
+             (ZERO round "↑ НАВЕРХ" AI circle, ZERO serif italics!)
       ====================================================================== */}
       <footer
         style={{
-          background: '#E8DFD0',
-          color: '#171412',
-          paddingTop: 72,
-          paddingBottom: 40,
-          borderTop: '1px solid rgba(23,20,18,0.14)',
+          background: '#EAE1D0',
+          color: '#181412',
+          paddingBottom: 42,
           overflow: 'hidden',
         }}
       >
-        <div className="wrap">
-          {/* Top Editorial Dialogue + Minimal Round Scroll-Up Trigger */}
+        {/* Solid Authentic 3-Color Pack Top Ribbon */}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', height: 12 }}>
+          <div style={{ background: '#D6281E' }} />
+          <div style={{ background: '#F5C518' }} />
+          <div style={{ background: '#E86F1F' }} />
+        </div>
+
+        <div className="wrap" style={{ paddingTop: 44 }}>
+          {/* Top Row: Direct Bold Rubik Statement + Cardboard Flap Tab (Replaces AI Circle!) */}
           <div
             style={{
               display: 'flex',
               justifyContent: 'space-between',
-              alignItems: 'center',
+              alignItems: 'flex-end',
               gap: 24,
               flexWrap: 'wrap',
-              marginBottom: 42,
+              marginBottom: 32,
             }}
           >
             <div>
-              <div className="t-mono" style={{ fontSize: 10.5, letterSpacing: '0.13em', color: '#8C7E6D', marginBottom: 8 }}>
-                КОНЕЦ СТРАНИЦЫ · 0 Г ОСТАТКА
+              <div className="t-mono" style={{ fontSize: 11, color: '#D6281E', marginBottom: 6 }}>
+                ОСТАТОК: 0 Г · ДНО ПАЧКИ
               </div>
-              <p style={{ fontSize: 'clamp(19px, 2.2vw, 28px)', lineHeight: 1.3, maxWidth: 560, fontWeight: 500 }}>
-                Вы доскроллили до дна пачки —{' '}
-                <span className="t-serif-italic" style={{ color: '#D4261E', fontSize: '1.14em' }}>
-                  первый случай в истории.
+              <div className="t-display" style={{ fontSize: 'clamp(22px, 2.8vw, 34px)' }}>
+                Вы доскроллили до дна.{' '}
+                <span className="t-soda-italic" style={{ color: '#D6281E' }}>
+                  Первый случай в истории.
                 </span>
-              </p>
+              </div>
             </div>
 
+            {/* Cardboard Tuck-In Flap Tab */}
             <button
               onClick={() => {
-                soundEngine.playCrystalPour();
+                soundEngine.playFlapSnap();
                 scrollTo('top');
               }}
-              aria-label="Насыпать ещё раз"
+              className="t-display"
               style={{
-                width: 84,
-                height: 84,
-                borderRadius: '50%',
-                border: '1px solid rgba(23,20,18,0.28)',
-                background: '#F4EEE2',
-                color: '#171412',
+                background: '#F5C518',
+                color: '#181412',
+                border: '1.5px solid #181412',
+                borderRadius: '10px 10px 0 0',
+                padding: '13px 22px',
+                fontSize: 13,
+                fontWeight: 800,
+                letterSpacing: '0.02em',
                 cursor: 'pointer',
-                display: 'flex',
-                flexDirection: 'column',
+                display: 'inline-flex',
                 alignItems: 'center',
-                justifyContent: 'center',
-                gap: 4,
-                fontFamily: 'var(--font-mono)',
-                fontSize: 9.5,
-                fontWeight: 600,
-                letterSpacing: '0.08em',
-                transition: 'all 0.25s ease',
+                gap: 8,
+                transition: 'background 0.18s ease, color 0.18s ease',
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.background = '#D4261E';
-                e.currentTarget.style.borderColor = '#D4261E';
+                e.currentTarget.style.background = '#D6281E';
                 e.currentTarget.style.color = '#FFFFFF';
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.background = '#F4EEE2';
-                e.currentTarget.style.borderColor = 'rgba(23,20,18,0.28)';
-                e.currentTarget.style.color = '#171412';
+                e.currentTarget.style.background = '#F5C518';
+                e.currentTarget.style.color = '#181412';
               }}
             >
-              <ArrowUp size={16} />
-              <span>НАВЕРХ</span>
+              <span>На верхнюю полку</span>
+              <ArrowUp size={15} />
             </button>
           </div>
 
-          {/* Authentic Full-Width Stretched Packaging Logo «Сода пищевая» (-14° iconic tilt) */}
+          {/* Centerpiece: Bold Stretched «Сода пищевая» Logo Inside Authentic Rounded Triple Pack Cartouche */}
           <div
             style={{
-              padding: '10px 0 28px',
-              width: '100%',
-              userSelect: 'none',
+              background: '#D6281E',
+              padding: 7,
+              borderRadius: 22,
+              marginBottom: 34,
             }}
           >
-            <svg
-              viewBox="0 0 1400 410"
-              width="100%"
-              style={{ display: 'block', overflow: 'visible' }}
-              role="img"
-              aria-label="Сода пищевая — ГОСТ 2156-76"
+            <div
+              style={{
+                background: '#F5C518',
+                padding: 7,
+                borderRadius: 16,
+              }}
             >
-              <g transform="translate(700 205) rotate(-8)">
-                <text
-                  x="0"
-                  y="14"
-                  textAnchor="middle"
-                  fontFamily="Manrope, -apple-system, BlinkMacSystemFont, sans-serif"
-                  fontWeight="900"
-                  fontStyle="italic"
-                  fontSize="275"
-                  letterSpacing="-12"
-                  fill="#171412"
-                >
-                  Сода
-                </text>
-                <text
-                  x="22"
-                  y="124"
-                  textAnchor="middle"
-                  fontFamily="Manrope, -apple-system, BlinkMacSystemFont, sans-serif"
-                  fontWeight="700"
-                  fontStyle="italic"
-                  fontSize="112"
-                  letterSpacing="-2"
-                  fill="#171412"
-                >
-                  пищевая
-                </text>
-              </g>
-            </svg>
-            {/* Subtle Iconic 3-Ink Packaging Hairline Ribbon */}
-            <div style={{ display: 'flex', width: '100%', margin: '18px auto 0', height: 4, borderRadius: 99, overflow: 'hidden' }}>
-              <span style={{ flex: 2, background: '#D4261E' }} />
-              <span style={{ flex: 2, background: '#F5C71A' }} />
-              <span style={{ flex: 1, background: '#EB641D' }} />
-            </div>
-          </div>
-
-          {/* Airy Single-Band Colophon & Minimal Barcode Tap */}
-          <div
-            style={{
-              marginTop: 28,
-              paddingTop: 24,
-              borderTop: '1px solid rgba(23,20,18,0.14)',
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-              gap: 20,
-            }}
-          >
-            <div className="t-mono" style={{ fontSize: 10.5, color: '#5C554C', lineHeight: 1.65 }}>
-              <div>АО «Башкирская содовая компания» · Стерлитамак</div>
-              <div style={{ color: '#8C7E6D' }}>ГОСТ 2156-76 · Хранить в сухом месте · Передавать по наследству</div>
-            </div>
-
-            <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap' }}>
-              {[
-                ['chronograph', '1976→2026'],
-                ['anatomy', 'Анатомия'],
-                ['uses', 'Применение'],
-                ['fizz', 'Шипение'],
-                ['calculator', 'Табло'],
-                ['merch', 'Архив'],
-              ].map(([id, label]) => (
-                <a
-                  key={id}
-                  href={`#${id}`}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    scrollTo(id);
-                  }}
+              <div
+                style={{
+                  position: 'relative',
+                  background: '#F4EEE2',
+                  border: '2.5px solid #E86F1F',
+                  borderRadius: 11,
+                  padding: '28px 24px 26px',
+                  userSelect: 'none',
+                }}
+              >
+                <div
                   className="t-mono"
                   style={{
+                    textAlign: 'center',
                     fontSize: 11,
-                    color: '#171412',
-                    textDecoration: 'none',
-                    opacity: 0.72,
+                    letterSpacing: '0.16em',
+                    color: '#5C554C',
+                    marginBottom: 18,
                   }}
                 >
-                  {label}
-                </a>
-              ))}
+                  НАТРИЙ ДВУУГЛЕКИСЛЫЙ
+                </div>
+
+                <svg
+                  viewBox="0 0 1400 410"
+                  width="100%"
+                  style={{ display: 'block', overflow: 'visible' }}
+                  role="img"
+                  aria-label="Сода пищевая — ГОСТ 2156-76"
+                >
+                  <g transform="translate(700 226) rotate(-7.5)">
+                    <text
+                      x="0"
+                      y="22"
+                      textAnchor="middle"
+                      fontFamily="Rubik, sans-serif"
+                      fontWeight="900"
+                      fontStyle="italic"
+                      fontSize="280"
+                      letterSpacing="-14"
+                      fill="#181412"
+                    >
+                      Сода
+                    </text>
+                    <text
+                      x="20"
+                      y="128"
+                      textAnchor="middle"
+                      fontFamily="Rubik, sans-serif"
+                      fontWeight="800"
+                      fontStyle="italic"
+                      fontSize="106"
+                      letterSpacing="-3"
+                      fill="#181412"
+                    >
+                      пищевая
+                    </text>
+                  </g>
+                </svg>
+
+                {/* Bottom Cartouche Stamp Row */}
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'baseline',
+                    flexWrap: 'wrap',
+                    gap: 12,
+                    marginTop: 4,
+                    padding: '0 8px',
+                  }}
+                >
+                  <span className="t-mono" style={{ fontSize: 11, color: '#5C554C' }}>
+                    РАЗРЫХЛИТЕЛЬ E-500 (ii)
+                  </span>
+                  <span className="t-tech" style={{ fontSize: 13, fontWeight: 700, color: '#181412', letterSpacing: '0.06em' }}>
+                    МАССА НЕТТО 500 Г · ГОСТ 2156-76
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* 4-Cell Ruled Side-Panel Specification Colophon + White-Backed Print Barcode */}
+          <div className="footer-spec-grid">
+            <div className="footer-spec-cell">
+              <div className="t-mono" style={{ fontSize: 9.5, color: '#6E665C', marginBottom: 6 }}>
+                ИЗГОТОВИТЕЛЬ
+              </div>
+              <div style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.45 }}>
+                АО «Башкирская содовая компания»
+                <br />
+                г. Стерлитамак, ул. Техническая, 32
+              </div>
             </div>
 
-            {/* Minimal Embedded Ink Barcode (no heavy sticker box) */}
-            <button
-              onClick={() => {
-                soundEngine.playBarcodeBeep();
-                setScanned(true);
-              }}
-              style={{
-                background: 'none',
-                border: 'none',
-                padding: 0,
-                cursor: 'pointer',
-                textAlign: 'right',
-              }}
-              title="Нажмите для сканирования штрихкода"
-            >
-              <svg viewBox="0 0 180 34" width="142" height="28" aria-label="Штрихкод 4 607001 890031">
-                {'101001101101001011011001010101100110100101101011001010101101001101'
-                  .split('')
-                  .map((bit, i) =>
-                    bit === '1' ? (
-                      <rect key={i} x={4 + i * 2.6} y={2} width={2} height={24} fill="#171412" />
-                    ) : null
-                  )}
-              </svg>
-              <div className="t-mono" style={{ fontSize: 9.5, color: scanned ? '#D4261E' : '#6C645A', letterSpacing: '0.14em' }}>
-                {scanned ? 'ОРИГИНАЛ БСК · ∞' : '4 607001 890031'}
+            <div className="footer-spec-cell">
+              <div className="t-mono" style={{ fontSize: 9.5, color: '#6E665C', marginBottom: 6 }}>
+                УСЛОВИЯ ХРАНЕНИЯ
               </div>
-            </button>
+              <div style={{ fontSize: 13, lineHeight: 1.45, color: '#3F3A34' }}>
+                Хранить в сухом месте · Передавать по наследству · Срок годности не ограничен
+              </div>
+            </div>
+
+            <div className="footer-spec-cell">
+              <div className="t-mono" style={{ fontSize: 9.5, color: '#6E665C', marginBottom: 6 }}>
+                РАЗДЕЛЫ
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px 12px' }}>
+                {[
+                  ['chronograph', '1976→2026'],
+                  ['anatomy', 'Анатомия'],
+                  ['uses', 'Применение'],
+                  ['fizz', 'Шипение'],
+                  ['calculator', 'Прибор ОТК'],
+                  ['merch', 'Архив'],
+                ].map(([id, label]) => (
+                  <a
+                    key={id}
+                    href={`#${id}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      scrollTo(id);
+                    }}
+                    className="t-mono"
+                    style={{ fontSize: 11, color: '#181412', textDecoration: 'none' }}
+                  >
+                    {label}
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            <div className="footer-spec-cell" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <button
+                onClick={() => {
+                  soundEngine.playBarcodeBeep();
+                  setScanned(true);
+                }}
+                style={{
+                  background: '#FFFFFF',
+                  border: '1px solid rgba(24,20,18,0.22)',
+                  padding: '10px 14px 8px',
+                  cursor: 'pointer',
+                  width: '100%',
+                  textAlign: 'center',
+                }}
+                title="Нажмите для сканирования штрихкода"
+              >
+                <svg viewBox="0 0 180 34" width="100%" height="30" aria-label="Штрихкод 4 607001 890031">
+                  {'101001101101001011011001010101100110100101101011001010101101001101'
+                    .split('')
+                    .map((bit, i) =>
+                      bit === '1' ? (
+                        <rect key={i} x={4 + i * 2.6} y={2} width={2} height={26} fill="#181412" />
+                      ) : null
+                    )}
+                </svg>
+                <div className="t-mono" style={{ fontSize: 10, color: scanned ? '#D6281E' : '#181412', letterSpacing: '0.14em', marginTop: 2 }}>
+                  {scanned ? 'ОРИГИНАЛ БСК · ∞' : '4 607001 890031'}
+                </div>
+              </button>
+            </div>
           </div>
         </div>
       </footer>

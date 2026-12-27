@@ -209,21 +209,18 @@ export const HeroCinemaSection: React.FC<HeroCinemaSectionProps> = ({ onJumpToAn
             willChange: 'opacity, transform',
           }}
         >
-          <div style={{ maxWidth: 600 }}>
+          <div style={{ maxWidth: 640 }}>
             <h1
               className="t-display"
               style={{
-                fontSize: 'clamp(42px, 6.8vw, 96px)',
-                fontWeight: 700,
-                lineHeight: 0.9,
-                letterSpacing: '-0.02em',
-                color: '#F2EBE0',
+                fontSize: 'clamp(42px, 6.4vw, 90px)',
+                color: '#F4EEE2',
                 textShadow: '0 4px 28px rgba(0,0,0,0.55)',
               }}
             >
-              СРОК ГОДНОСТИ
+              Срок годности
               <br />
-              <span className="t-serif-italic" style={{ color: '#F5C71A', fontWeight: 600 }}>
+              <span className="t-soda-italic" style={{ color: '#F5C518' }}>
                 не ограничен.
               </span>
             </h1>
@@ -240,15 +237,13 @@ export const HeroCinemaSection: React.FC<HeroCinemaSectionProps> = ({ onJumpToAn
             <div
               className="t-display"
               style={{
-                fontSize: 'clamp(22px, 2.8vw, 38px)',
-                fontWeight: 600,
-                letterSpacing: '0.01em',
-                color: '#F2EBE0',
+                fontSize: 'clamp(22px, 2.8vw, 36px)',
+                color: '#F4EEE2',
                 textShadow: '0 2px 16px rgba(0,0,0,0.65)',
               }}
             >
-              ДИЗАЙН —{' '}
-              <span className="t-serif-italic" style={{ color: '#F5C71A' }}>
+              Дизайн —{' '}
+              <span className="t-soda-italic" style={{ color: '#F5C518' }}>
                 тоже.
               </span>
             </div>
@@ -328,19 +323,16 @@ export const HeroCinemaSection: React.FC<HeroCinemaSectionProps> = ({ onJumpToAn
             <h2
               className="t-display"
               style={{
-                fontSize: 'clamp(36px, 5.6vw, 80px)',
-                fontWeight: 700,
-                lineHeight: 0.92,
-                letterSpacing: '-0.02em',
-                color: '#F2EBE0',
+                fontSize: 'clamp(36px, 5.2vw, 72px)',
+                color: '#F4EEE2',
               }}
             >
-              МОДА ПРОХОДИТ.
+              Мода проходит.
               <br />
-              <span className="t-serif-italic" style={{ color: '#F5C71A' }}>
+              <span className="t-soda-italic" style={{ color: '#F5C518' }}>
                 Тройная рамка
               </span>{' '}
-              ОСТАЁТСЯ.
+              остаётся.
             </h2>
           </div>
           <div className="t-mono" style={{ fontSize: 12, color: 'rgba(244,241,234,0.78)', maxWidth: 340, lineHeight: 1.6 }}>

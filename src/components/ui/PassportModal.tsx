@@ -75,12 +75,12 @@ export const PassportModal: React.FC<PassportModalProps> = ({ result, onClose })
               ОРИЕНТИРОВОЧНЫЙ ГОД ИСЧЕРПАНИЯ
             </div>
             <div
-              className="t-display"
+              className="t-tech"
               style={{
                 fontSize: 'clamp(48px, 8vw, 76px)',
-                fontWeight: 800,
+                fontWeight: 700,
                 lineHeight: 0.96,
-                letterSpacing: '-0.03em',
+                letterSpacing: '-0.02em',
                 color: '#11100F',
               }}
             >

@@ -20,7 +20,7 @@ const USAGE_ACTS: UsageAct[] = [
     id: 'baking',
     num: '01',
     label: 'Кулинария',
-    headlineTop: 'ПЫШНОСТЬ',
+    headlineTop: 'Пышность',
     headlineItalic: 'по ГОСТу',
     line: 'Оладьи как у бабушки, золотистая корочка на брецелях и правильное гашение в тесте — без мыльного привкуса.',
     spec: '½ Ч.Л. НА 500 Г МУКИ · +45% ОБЪЁМА',
@@ -32,7 +32,7 @@ const USAGE_ACTS: UsageAct[] = [
     id: 'cleaning',
     num: '02',
     label: 'Уборка',
-    headlineTop: 'МИНУС НАГАР.',
+    headlineTop: 'Минус нагар.',
     headlineItalic: 'Плюс блеск.',
     line: 'Кристаллы мягкостью 2.5 Mohs снимают чайный налёт с фарфора и нагар со стали за 15 секунд — без едких хлорных испарений.',
     spec: 'ПАСТА 3:1 С ВОДОЙ · 0 ЦАРАПИН',
@@ -44,7 +44,7 @@ const USAGE_ACTS: UsageAct[] = [
     id: 'eco',
     num: '03',
     label: 'Эко-быт',
-    headlineTop: 'ЧИСТОТА',
+    headlineTop: 'Чистота',
     headlineItalic: 'без химии',
     line: 'Открытая пачка в холодильнике нейтрализует запахи 90 дней, освежает текстиль и безопасно смывает воск с фруктов.',
     spec: 'NaHCO₃ 99.5% · КАРТОН 21 PAP',
@@ -318,23 +318,11 @@ export const ScrollUsesCinema: React.FC = () => {
               <h2
                 className="t-display"
                 style={{
-                  fontSize: 'clamp(44px, 7.6vw, 114px)',
-                  fontWeight: 700,
-                  lineHeight: 0.88,
-                  letterSpacing: '-0.02em',
-                  textTransform: 'uppercase',
+                  fontSize: 'clamp(42px, 6.8vw, 96px)',
                 }}
               >
                 {active.headlineTop}{' '}
-                <span
-                  className="t-serif-italic"
-                  style={{
-                    color: '#F5C71A',
-                    textTransform: 'none',
-                    fontWeight: 600,
-                    letterSpacing: '-0.01em',
-                  }}
-                >
+                <span className="t-soda-italic" style={{ color: '#F5C518' }}>
                   {active.headlineItalic}
                 </span>
               </h2>

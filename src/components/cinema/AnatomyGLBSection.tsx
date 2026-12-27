@@ -401,18 +401,18 @@ export const AnatomyGLBSection: React.FC = () => {
         >
           <div>
             <div className="t-mono" style={{ fontSize: 11, letterSpacing: '0.13em', color: '#F7C916', marginBottom: 8 }}>
-              01 / СКРОЛЛ-ОРБИТА 360° · BLENDER GLB 120 FPS
+              ОБЗОР 360° · 3D-МОДЕЛЬ ГОСТ 2156-76
             </div>
             <h2
               className="t-display"
               style={{
-                fontSize: 'clamp(26px, 3.6vw, 48px)',
+                fontSize: 'clamp(30px, 4.2vw, 56px)',
                 fontWeight: 900,
                 lineHeight: 0.96,
-                letterSpacing: '-0.03em',
+                letterSpacing: '-0.025em',
               }}
             >
-              АНАТОМИЯ ИКОНЫ
+              Анатомия <span className="t-soda-italic" style={{ color: '#F7C916' }}>иконы</span>
             </h2>
             <div
               className="t-mono"
@@ -526,9 +526,9 @@ export const AnatomyGLBSection: React.FC = () => {
                 }}
               >
                 <div
-                  className="t-mono"
+                  className="t-tech"
                   style={{
-                    fontSize: 10,
+                    fontSize: 11,
                     fontWeight: 700,
                     opacity: active ? 0.85 : 0.55,
                     marginBottom: 4,

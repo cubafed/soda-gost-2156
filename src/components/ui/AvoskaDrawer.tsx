@@ -24,13 +24,13 @@ const QUICK_PICKS: QuickPick[] = [
     id: 'tin',
     title: 'Жестяной кейс «Вечный саркофаг»',
     price: 1976,
-    image: assetUrl('/images/merch_sun_tin.jpg'),
+    image: assetUrl('/images/showcase/tin_2_open.jpg'),
   },
   {
     id: 'mug',
     title: 'Кружка-мерник «1 ч.л. без горки»',
     price: 1650,
-    image: assetUrl('/images/merch_sun_mug.jpg'),
+    image: assetUrl('/images/showcase/mug_1_hero.jpg'),
   },
 ];
 
@@ -107,8 +107,8 @@ export const AvoskaDrawer: React.FC<AvoskaDrawerProps> = ({
             <div className="t-mono" style={{ fontSize: 10, color: '#D92B24', fontWeight: 700, letterSpacing: '0.1em' }}>
               НАКЛАДНАЯ ГОСТ № 2156-76
             </div>
-            <div className="t-display" style={{ fontSize: 16, fontWeight: 800, marginTop: 2 }}>
-              АВОСЬКА БСК
+            <div className="t-display" style={{ fontSize: 18, fontWeight: 900, marginTop: 2 }}>
+              Авоська БСК
             </div>
           </div>
           <button
@@ -142,8 +142,8 @@ export const AvoskaDrawer: React.FC<AvoskaDrawerProps> = ({
               <div className="t-mono" style={{ fontSize: 11, color: '#D92B24', fontWeight: 700, marginBottom: 10 }}>
                 ОДОБРЕНО ГОСТ 2156-76
               </div>
-              <h3 className="t-display" style={{ fontSize: 19, fontWeight: 800, marginBottom: 10 }}>
-                ТИРАЖ ЗАРЕЗЕРВИРОВАН
+              <h3 className="t-display" style={{ fontSize: 20, fontWeight: 900, marginBottom: 10 }}>
+                Тираж зарезервирован
               </h3>
               <p style={{ fontSize: 14, color: '#5A554E', lineHeight: 1.6 }}>
                 Вещи из капсулы «БСК Архив 1976» отложены для вас. Срок годности предзаказа, как и у
@@ -289,7 +289,7 @@ export const AvoskaDrawer: React.FC<AvoskaDrawerProps> = ({
             <span className="t-mono" style={{ fontSize: 11, fontWeight: 700 }}>
               ИТОГО ПО НАКЛАДНОЙ:
             </span>
-            <span className="t-display" style={{ fontSize: 23, fontWeight: 900, color: '#D92B24' }}>
+            <span className="t-tech" style={{ fontSize: 24, fontWeight: 700, color: '#D92B24' }}>
               {total.toLocaleString('ru-RU')} ₽
             </span>
           </div>
