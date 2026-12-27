@@ -233,33 +233,52 @@ export default function App() {
             </button>
           </div>
 
-          {/* Monumental Tilted Iconic Wordmark Across the Full Canvas */}
+          {/* Authentic Full-Width Stretched Packaging Logo «Сода пищевая» (-14° iconic tilt) */}
           <div
             style={{
-              padding: '24px 0 36px',
-              textAlign: 'center',
+              padding: '10px 0 28px',
+              width: '100%',
               userSelect: 'none',
             }}
           >
-            <div
-              className="t-display"
-              style={{
-                fontSize: 'clamp(76px, 16.5vw, 240px)',
-                fontWeight: 700,
-                lineHeight: 0.84,
-                letterSpacing: '-0.03em',
-                color: '#171412',
-                transform: 'rotate(-2.4deg)',
-                display: 'inline-block',
-              }}
+            <svg
+              viewBox="0 0 1400 410"
+              width="100%"
+              style={{ display: 'block', overflow: 'visible' }}
+              role="img"
+              aria-label="Сода пищевая — ГОСТ 2156-76"
             >
-              СОДА{' '}
-              <span className="t-serif-italic" style={{ color: '#D4261E', fontWeight: 600 }}>
-                пищевая
-              </span>
-            </div>
-            {/* Delicate 3-Ink Packaging Hairline Ribbon */}
-            <div style={{ display: 'flex', maxWidth: 520, margin: '26px auto 0', height: 4, borderRadius: 99, overflow: 'hidden' }}>
+              <g transform="translate(700 205) rotate(-8)">
+                <text
+                  x="0"
+                  y="14"
+                  textAnchor="middle"
+                  fontFamily="Manrope, -apple-system, BlinkMacSystemFont, sans-serif"
+                  fontWeight="900"
+                  fontStyle="italic"
+                  fontSize="275"
+                  letterSpacing="-12"
+                  fill="#171412"
+                >
+                  Сода
+                </text>
+                <text
+                  x="22"
+                  y="124"
+                  textAnchor="middle"
+                  fontFamily="Manrope, -apple-system, BlinkMacSystemFont, sans-serif"
+                  fontWeight="700"
+                  fontStyle="italic"
+                  fontSize="112"
+                  letterSpacing="-2"
+                  fill="#171412"
+                >
+                  пищевая
+                </text>
+              </g>
+            </svg>
+            {/* Subtle Iconic 3-Ink Packaging Hairline Ribbon */}
+            <div style={{ display: 'flex', width: '100%', margin: '18px auto 0', height: 4, borderRadius: 99, overflow: 'hidden' }}>
               <span style={{ flex: 2, background: '#D4261E' }} />
               <span style={{ flex: 2, background: '#F5C71A' }} />
               <span style={{ flex: 1, background: '#EB641D' }} />

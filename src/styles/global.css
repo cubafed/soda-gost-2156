@@ -609,7 +609,28 @@ body {
   color: #ffffff;
 }
 
+/* Scroll-Driven Sequential Merch Showcase */
+.showcase-chapter-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+  gap: 52px;
+  align-items: center;
+}
+
+.summary-order-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
 @media (max-width: 1024px) {
+  .showcase-chapter-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .summary-order-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .site-nav {
     padding: 0 20px;
   }

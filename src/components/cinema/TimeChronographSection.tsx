@@ -11,6 +11,7 @@ interface EraScene {
   packNote: string;
   bgImage: string;
   filter: string;
+  packFilter: string;
 }
 
 const ERAS: EraScene[] = [
@@ -23,6 +24,7 @@ const ERAS: EraScene[] = [
     packNote: '500 г · только с завода',
     bgImage: '/images/era-1976.jpg',
     filter: 'brightness(0.76) sepia(0.12) contrast(1.04)',
+    packFilter: 'brightness(0.95) sepia(0.10) contrast(1.04) drop-shadow(0 20px 28px rgba(18,12,6,0.58))',
   },
   {
     year: 1996,
@@ -32,7 +34,8 @@ const ERAS: EraScene[] = [
     story: 'Единственное обновление за полвека: надпись «Сода пищевая» ложится по диагонали, а внутри рамки появляется тёплый оранжевый штрих.',
     packNote: '360 г · пережила первый переезд',
     bgImage: '/images/manifesto-macro.jpg',
-    filter: 'brightness(0.68) contrast(1.06)',
+    filter: 'brightness(0.42) blur(4px) contrast(1.08)',
+    packFilter: 'brightness(1.02) contrast(1.04) drop-shadow(0 26px 40px rgba(0,0,0,0.68))',
   },
   {
     year: 2026,
@@ -42,7 +45,8 @@ const ERAS: EraScene[] = [
     story: 'Вокруг двенадцать раз упростили телефоны, логотипы и кухни — но тронуть эту картонную коробку так никто и не посмел.',
     packNote: '240 г · половина всё ещё на месте',
     bgImage: '/images/era-2026.jpg',
-    filter: 'brightness(0.74) contrast(1.04)',
+    filter: 'brightness(0.78) contrast(1.03)',
+    packFilter: 'brightness(1.0) contrast(1.02) drop-shadow(0 22px 30px rgba(24,20,16,0.44))',
   },
 ];
 
@@ -77,7 +81,7 @@ export const TimeChronographSection: React.FC = () => {
       bgImgRefs.current.forEach((img, idx) => {
         if (!img) return;
         const local = idx === 0 ? p : idx === 1 ? w1 : w2;
-        img.style.transform = `scale(${1.02 + local * 0.06})`;
+        img.style.transform = `scale(${1.04 + local * 0.05})`;
       });
 
       if (yearRef.current) {
@@ -139,7 +143,7 @@ export const TimeChronographSection: React.FC = () => {
           background: '#171412',
         }}
       >
-        {/* Pure Full-Bleed Atmospheric Era Cinema — ZERO drafting grids, ZERO black vitrine boxes */}
+        {/* Background Era Plates wiping smoothly behind the immovable soda pack */}
         {ERAS.map((item, idx) => (
           <div
             key={item.year}
@@ -171,17 +175,46 @@ export const TimeChronographSection: React.FC = () => {
           </div>
         ))}
 
-        {/* Soft Film Gradient ONLY on top & bottom edges so the room scene breathes */}
+        {/* Soft Film Gradient ONLY on top & bottom edges */}
         <div
           style={{
             position: 'absolute',
             inset: 0,
             background:
-              'linear-gradient(180deg, rgba(20,17,15,0.68) 0%, rgba(20,17,15,0.06) 34%, rgba(20,17,15,0.1) 58%, rgba(20,17,15,0.88) 100%)',
+              'linear-gradient(180deg, rgba(20,17,15,0.62) 0%, rgba(20,17,15,0.04) 30%, rgba(20,17,15,0.08) 58%, rgba(20,17,15,0.88) 100%)',
             pointerEvents: 'none',
             zIndex: 5,
           }}
         />
+
+        {/* THE REAL SODA PACK — Natural Realistic Table Scale, Seated Directly on the Table Surface (ZERO drafting box, ZERO giant monolith!) */}
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            left: '50%',
+            top: '48%',
+            transform: 'translate(-50%, -50%)',
+            width: 'clamp(420px, 46vw, 660px)',
+            aspectRatio: '16 / 9',
+            pointerEvents: 'none',
+            zIndex: 6,
+            display: 'grid',
+            placeItems: 'center',
+          }}
+        >
+          <img
+            src={assetUrl('/images/pack_locked_cutout.png')}
+            alt="Пачка Соды пищевой ГОСТ 2156-76"
+            style={{
+              width: '100%',
+              height: '100%',
+              objectFit: 'contain',
+              filter: era.packFilter,
+              transition: 'filter 0.45s ease',
+            }}
+          />
+        </div>
 
         {/* Pure Editorial Cinema Overlay */}
         <div
@@ -195,7 +228,7 @@ export const TimeChronographSection: React.FC = () => {
             justifyContent: 'space-between',
           }}
         >
-          {/* Top Row: Subtle Era Caption + Clean Year Switcher */}
+          {/* Top Row */}
           <div
             style={{
               display: 'flex',
@@ -237,7 +270,7 @@ export const TimeChronographSection: React.FC = () => {
             </div>
           </div>
 
-          {/* Bottom Cinema Lockup: Monumental Live Ticking Year + Poetic Story */}
+          {/* Bottom Cinema Lockup */}
           <div>
             <div
               style={{
@@ -254,12 +287,12 @@ export const TimeChronographSection: React.FC = () => {
                   ref={yearRef}
                   className="t-display"
                   style={{
-                    fontSize: 'clamp(72px, 11.5vw, 168px)',
+                    fontSize: 'clamp(64px, 10vw, 148px)',
                     fontWeight: 700,
                     lineHeight: 0.82,
                     letterSpacing: '-0.03em',
                     color: 'rgba(244,238,226,0.94)',
-                    marginBottom: 14,
+                    marginBottom: 12,
                   }}
                 >
                   1976
@@ -268,7 +301,7 @@ export const TimeChronographSection: React.FC = () => {
                   key={era.year}
                   className="t-display fade-in-up"
                   style={{
-                    fontSize: 'clamp(30px, 4.4vw, 62px)',
+                    fontSize: 'clamp(28px, 4vw, 56px)',
                     fontWeight: 700,
                     lineHeight: 0.94,
                     letterSpacing: '-0.02em',
@@ -281,27 +314,16 @@ export const TimeChronographSection: React.FC = () => {
                 </h2>
               </div>
 
-              <div
-                key={`story-${era.year}`}
-                className="fade-in-up"
-                style={{ maxWidth: 420 }}
-              >
-                <p style={{ fontSize: 15.5, lineHeight: 1.62, color: 'rgba(244,238,226,0.9)', marginBottom: 14 }}>
+              <div key={`story-${era.year}`} className="fade-in-up" style={{ maxWidth: 400 }}>
+                <p style={{ fontSize: 15, lineHeight: 1.6, color: 'rgba(244,238,226,0.9)', marginBottom: 12 }}>
                   {era.story}
                 </p>
-                <div
-                  className="t-serif-italic"
-                  style={{
-                    fontSize: 21,
-                    color: '#F5C71A',
-                  }}
-                >
+                <div className="t-serif-italic" style={{ fontSize: 20, color: '#F5C71A' }}>
                   {era.packNote}
                 </div>
               </div>
             </div>
 
-            {/* Minimal 1px Cinema Timeline Scrub Line */}
             <div style={{ width: '100%', height: 1, background: 'rgba(244,238,226,0.22)', position: 'relative' }}>
               <div
                 ref={lineFillRef}
