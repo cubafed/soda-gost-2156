@@ -19,13 +19,13 @@
   --soda-yellow: #f5c518;
   --soda-orange: #e86f1f;
 
-  /* Authentic Soda Packaging Cyrillic Typography System (Zero AI-slop serif italics!) */
-  --font-display: 'Rubik', sans-serif;
+  /* Authentic Wide Sharp-Edged Soda Packaging Typography (Roboto Flex Wide + Dela Gothic One) */
+  --font-display: 'Dela Gothic One', 'Roboto Flex', sans-serif;
+  --font-wide: 'Roboto Flex', sans-serif;
   --font-tech: 'Tektur', sans-serif;
   --font-mono: 'PT Mono', monospace;
   --font-sans: 'Golos Text', -apple-system, BlinkMacSystemFont, sans-serif;
-  /* Legacy alias mapped to Rubik Italic so zero orphaned serif italics remain anywhere */
-  --font-serif: 'Rubik', sans-serif;
+  --font-serif: 'Roboto Flex', sans-serif;
 }
 
 *,
@@ -82,21 +82,30 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Chunky Soda-Pack Bold Display Grotesque (Rubik 800/900) */
+/* Ultra-Wide Heavy Poster Display (Dela Gothic One — sharp wide industrial silhouette) */
 .t-display {
   font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 0.96;
+}
+
+/* Authentic Sharp Extended Grotesque matching real «Сода пищевая» box (Roboto Flex wdth 151) */
+.t-wide {
+  font-family: var(--font-wide);
+  font-variation-settings: 'wdth' 151, 'wght' 900, 'opsz' 144;
   font-weight: 900;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.025em;
   line-height: 0.94;
 }
 
-/* Slanted Chunky Soda Accent (Rubik 900 Italic — direct rhyme to tilted «Сода» logo!) */
+/* Slanted Wide Sharp Soda Accent (Roboto Flex Wide + true optical slant -10) */
 .t-serif-italic,
 .t-soda-italic {
-  font-family: var(--font-display);
-  font-style: italic;
+  font-family: var(--font-wide);
+  font-variation-settings: 'wdth' 151, 'wght' 900, 'slnt' -10, 'opsz' 144;
   font-weight: 900;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.025em;
 }
 
 .t-kicker {
@@ -107,30 +116,110 @@ body {
   color: var(--ink-muted);
 }
 
-/* Fixed Navigation */
+/* ============================================================================
+   APPLE iOS 26 / macOS TAHOE CRYSTAL-CLEAR LIQUID GLASS FLOATING NAVBAR
+   Real SVG optical refraction + prismatic rim border + cursor specular glint
+   + spring-sliding active/click glass capsule with luminous border!
+============================================================================ */
 .site-nav {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 54px;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 36px);
+  max-width: 1280px;
+  height: 52px;
   z-index: 100;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 40px;
-  background: rgba(236, 228, 213, 0.95);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1.5px solid rgba(24, 20, 18, 0.18);
+  padding: 0 18px 0 22px;
+  border-radius: 9999px;
+
+  /* Ultra-clear crystal liquid tint (NO muddy gray wash!) */
+  background: rgba(255, 253, 248, 0.22);
+  backdrop-filter: url(#apple-liquid-glass) blur(8px) saturate(210%) brightness(1.06);
+  -webkit-backdrop-filter: blur(14px) saturate(210%) brightness(1.06);
+
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow:
+    0 10px 32px rgba(18, 14, 10, 0.12),
+    0 2px 6px rgba(18, 14, 10, 0.06),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.92),
+    inset 0 -1px 1.5px rgba(255, 255, 255, 0.35),
+    inset 1px 0 1px rgba(255, 255, 255, 0.42),
+    inset -1px 0 1px rgba(255, 255, 255, 0.42);
   color: var(--ink);
-  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Prismatic diagonal specular sheen along curved glass edges + pointer-tracked glint */
+.site-nav::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      260px circle at var(--glass-mx, 50%) var(--glass-my, 50%),
+      rgba(255, 255, 255, 0.32) 0%,
+      rgba(255, 255, 255, 0.08) 40%,
+      transparent 72%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.42) 0%,
+      rgba(255, 255, 255, 0.0) 36%,
+      rgba(255, 255, 255, 0.0) 76%,
+      rgba(255, 255, 255, 0.22) 100%
+    );
+  opacity: 0.9;
+  z-index: 1;
 }
 
 .site-nav.nav-dark {
-  background: rgba(21, 19, 17, 0.94);
-  border-bottom-color: rgba(244, 238, 226, 0.16);
+  background: rgba(255, 255, 255, 0.07);
+  backdrop-filter: url(#apple-liquid-glass) blur(8px) saturate(210%) brightness(1.08);
+  -webkit-backdrop-filter: blur(14px) saturate(210%) brightness(1.08);
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow:
+    0 12px 38px rgba(0, 0, 0, 0.42),
+    0 2px 8px rgba(0, 0, 0, 0.24),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.56),
+    inset 0 -1px 1.5px rgba(255, 255, 255, 0.16),
+    inset 1px 0 1px rgba(255, 255, 255, 0.22),
+    inset -1px 0 1px rgba(255, 255, 255, 0.22);
   color: var(--cream);
+}
+
+.site-nav.nav-dark::before {
+  background:
+    radial-gradient(
+      280px circle at var(--glass-mx, 50%) var(--glass-my, 50%),
+      rgba(255, 255, 255, 0.22) 0%,
+      rgba(255, 255, 255, 0.05) 42%,
+      transparent 72%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.22) 0%,
+      rgba(255, 255, 255, 0.0) 34%,
+      rgba(255, 255, 255, 0.0) 78%,
+      rgba(255, 255, 255, 0.12) 100%
+    );
+}
+
+@supports not (backdrop-filter: url(#apple-liquid-glass)) {
+  .site-nav {
+    backdrop-filter: blur(14px) saturate(210%);
+    -webkit-backdrop-filter: blur(14px) saturate(210%);
+  }
+}
+
+.site-nav > * {
+  position: relative;
+  z-index: 2;
 }
 
 .site-nav-brand {
@@ -139,10 +228,25 @@ body {
   gap: 10px;
   text-decoration: none;
   color: inherit;
-  font-family: var(--font-display);
+  font-family: var(--font-wide);
+  font-variation-settings: 'wdth' 140, 'wght' 850;
   font-size: 13px;
-  font-weight: 800;
-  letter-spacing: -0.01em;
+  font-weight: 850;
+  letter-spacing: 0.01em;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  transition: transform 0.22s cubic-bezier(0.32, 1.24, 0.42, 1), border-color 0.2s ease, background 0.2s ease;
+}
+
+.site-nav-brand:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.36);
+}
+
+.site-nav-brand:active {
+  transform: scale(0.95);
+  border-color: rgba(255, 255, 255, 0.85);
 }
 
 .brand-tri-bar {
@@ -160,51 +264,137 @@ body {
 }
 
 .site-nav-links {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: 4px;
   list-style: none;
+  padding: 3px;
+}
+
+/* Sliding Morphing Apple Liquid Glass Active Pill with Luminous Border */
+.nav-liquid-indicator {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 2px 12px rgba(24, 20, 18, 0.1),
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.96),
+    inset 0 -1px 1.5px rgba(24, 20, 18, 0.08);
+  transition:
+    transform 0.42s cubic-bezier(0.32, 1.22, 0.38, 1),
+    width 0.42s cubic-bezier(0.32, 1.22, 0.38, 1),
+    opacity 0.24s ease;
+  z-index: 0;
+}
+
+.site-nav.nav-dark .nav-liquid-indicator {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.62);
+  box-shadow:
+    0 0 18px rgba(255, 255, 255, 0.16),
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.72),
+    inset 0 -1px 1.5px rgba(255, 255, 255, 0.14);
 }
 
 .site-nav-links a {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
   color: inherit;
   text-decoration: none;
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  padding: 7px 14px;
+  border-radius: 9999px;
+  border: 1px solid transparent;
   opacity: 0.78;
-  transition: opacity 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s cubic-bezier(0.32, 1.24, 0.42, 1),
+    border-color 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .site-nav-links a:hover {
   opacity: 1;
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+.site-nav-links a.is-active {
+  opacity: 1;
+  font-weight: 700;
+}
+
+/* Tactile Press Ring Border on Click */
+.site-nav-links a:active {
+  transform: scale(0.94);
+  border-color: rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 0 16px rgba(255, 255, 255, 0.35),
+    inset 0 1px 2px rgba(255, 255, 255, 0.9);
 }
 
 .site-nav-tools {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 8px;
 }
 
 .nav-tool-btn {
-  background: none;
-  border: none;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.65);
   color: inherit;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 10.5px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  padding: 7px 13px;
+  border-radius: 9999px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  opacity: 0.85;
-  transition: opacity 0.2s ease;
+  opacity: 0.92;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s cubic-bezier(0.32, 1.24, 0.42, 1),
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.site-nav.nav-dark .nav-tool-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.26);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.38);
 }
 
 .nav-tool-btn:hover {
   opacity: 1;
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.72);
+}
+
+.nav-tool-btn:active,
+.nav-tool-btn.is-pressed {
+  transform: scale(0.94);
+  background: rgba(255, 255, 255, 0.26);
+  border-color: rgba(255, 255, 255, 0.95);
+  box-shadow:
+    0 0 16px rgba(255, 255, 255, 0.3),
+    inset 0 1px 2px rgba(255, 255, 255, 0.88);
 }
 
 /* Layout Shell */
@@ -229,10 +419,11 @@ body {
   justify-content: center;
   gap: 10px;
   padding: 13px 22px;
-  font-family: var(--font-display);
+  font-family: var(--font-wide);
+  font-variation-settings: 'wdth' 130, 'wght' 800;
   font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   border-radius: 2px;
   cursor: pointer;
@@ -376,46 +567,12 @@ body {
   align-items: center;
 }
 
-/* Anti-Slop Posyltorg Order Sheet Grid (Shared 1px borders, asymmetric flagship) */
-.posyltorg-top-row {
+/* Dark Borderless Showroom Configurator */
+.showroom-grid {
   display: grid;
-  grid-template-columns: 1.48fr 1fr;
-  border-top: 2px solid var(--ink);
-  border-left: 1.5px solid var(--ink);
-  border-right: 1.5px solid var(--ink);
-}
-
-.posyltorg-bottom-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  border-top: 1.5px solid var(--ink);
-  border-bottom: 2px solid var(--ink);
-  border-left: 1.5px solid var(--ink);
-  border-right: 1.5px solid var(--ink);
-}
-
-.posyltorg-cta {
-  width: 100%;
-  background: transparent;
-  color: var(--ink);
-  border: none;
-  border-top: 1.5px solid var(--ink);
-  padding: 14px 18px;
-  display: flex;
-  justify-content: space-between;
+  grid-template-columns: minmax(0, 1.28fr) minmax(0, 0.92fr);
+  gap: 64px;
   align-items: center;
-  cursor: pointer;
-  font-family: var(--font-display);
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  transition: background 0.16s ease, color 0.16s ease;
-}
-
-.posyltorg-cta:hover {
-  background: var(--soda-red);
-  color: #ffffff;
 }
 
 /* OTK Instrument Console Grid */
@@ -424,23 +581,6 @@ body {
   grid-template-columns: 230px minmax(0, 1fr) 260px;
   border: 1px solid rgba(244, 238, 226, 0.2);
   background: #1b1815;
-}
-
-/* Footer Die-Cut Spec Row */
-.footer-spec-grid {
-  display: grid;
-  grid-template-columns: 1.15fr 1.25fr 0.9fr 1fr;
-  border-top: 1.5px solid var(--ink);
-  border-bottom: 1.5px solid var(--ink);
-}
-
-.footer-spec-cell {
-  padding: 18px 20px;
-  border-right: 1px solid rgba(24, 20, 18, 0.24);
-}
-
-.footer-spec-cell:last-child {
-  border-right: none;
 }
 
 /* Preloader 3D Flap Opening Keyframes */
@@ -485,17 +625,9 @@ body {
     padding: 0 20px;
   }
   .showcase-chapter-grid,
-  .posyltorg-top-row,
-  .posyltorg-bottom-row,
-  .otk-console-grid,
-  .footer-spec-grid {
+  .showroom-grid,
+  .otk-console-grid {
     grid-template-columns: 1fr !important;
-  }
-  .footer-spec-cell {
-    border-right: none;
-    border-bottom: 1px solid rgba(24, 20, 18, 0.2);
-  }
-  .footer-spec-cell:last-child {
-    border-bottom: none;
+    gap: 32px !important;
   }
 }

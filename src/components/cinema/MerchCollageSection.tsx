@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, ShoppingBag } from 'lucide-react';
 import { assetUrl } from '../../utils/assetUrl';
 import { soundEngine } from '../../utils/soundEngine';
+import { Merch3DStage, MerchModelId } from './Merch3DStage';
 
 type MerchId = 'hoodie' | 'mug' | 'tin' | 'tote';
 
@@ -492,11 +493,9 @@ interface MerchCollageSectionProps {
 
 export const MerchCollageSection: React.FC<MerchCollageSectionProps> = ({ onAddToCart }) => {
   const [hoodieSize, setHoodieSize] = useState<'S' | 'M' | 'L' | 'XL'>('L');
+  const [activeShowroomId, setActiveShowroomId] = useState<MerchModelId>('hoodie');
 
-  const hoodie = CHAPTERS[0];
-  const mug = CHAPTERS[1];
-  const tin = CHAPTERS[2];
-  const tote = CHAPTERS[3];
+  const activeItem = CHAPTERS.find((c) => c.id === activeShowroomId) || CHAPTERS[0];
 
   const handleBuy = (ch: MerchChapter) => {
     soundEngine.playMerchSound(ch.id);
@@ -571,14 +570,15 @@ export const MerchCollageSection: React.FC<MerchCollageSectionProps> = ({ onAddT
       ))}
 
       {/* =====================================================================
-          ANTI-SLOP FINAL ORDER SHEET — ASYMMETRIC BSK POSYLTORG LEDGER
-          (ZERO 4 identical beige cards, ZERO "+ Купить" pills, ZERO detached S/M/L/XL circles!)
+          DARK BORDERLESS 3D SHOWROOM CONFIGURATOR (BLENDER GLB 360° ON BLACK)
+          Zero tables, zero wireframe black borders — pure dark editorial stage!
       ====================================================================== */}
       <div
+        data-surface="dark"
         style={{
-          borderTop: '2px solid #181412',
-          background: '#E8DFCE',
-          padding: '72px 0 88px',
+          background: '#070706',
+          color: '#F4EFE4',
+          padding: '104px 0 96px',
         }}
       >
         <div className="wrap">
@@ -588,88 +588,125 @@ export const MerchCollageSection: React.FC<MerchCollageSectionProps> = ({ onAddT
               justifyContent: 'space-between',
               alignItems: 'flex-end',
               flexWrap: 'wrap',
-              gap: 18,
-              marginBottom: 28,
+              gap: 20,
+              marginBottom: 44,
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
-              <h3 className="t-display" style={{ fontSize: 'clamp(32px, 4.2vw, 54px)' }}>
-                Посылторг БСК
-              </h3>
-              <span
-                className="t-soda-italic"
-                style={{
-                  background: '#F5C518',
-                  color: '#181412',
-                  border: '1.5px solid #181412',
-                  padding: '4px 12px',
-                  fontSize: 16,
-                  transform: 'rotate(-2deg)',
-                }}
+            <div>
+              <div
+                className="t-mono"
+                style={{ fontSize: 11, letterSpacing: '0.13em', color: '#F5C518', marginBottom: 10 }}
               >
-                предзаказ
-              </span>
+                ПОСЫЛТОРГ БСК · 3D-ШОУРУМ · ПАРТИЯ №50
+              </div>
+              <h3
+                className="t-display"
+                style={{ fontSize: 'clamp(30px, 4.4vw, 56px)', color: '#F4EFE4' }}
+              >
+                Покрутить и забрать
+              </h3>
             </div>
 
-            <div className="t-mono" style={{ fontSize: 11, color: '#5C554C' }}>
-              ПАРТИЯ №50 · ОТГРУЗКА: СТЕРЛИТАМАК · ОГРАНИЧЕННЫЙ ТИРАЖ
+            {/* Clean Borderless 4-Object Selector Bar */}
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              {CHAPTERS.map((ch) => {
+                const isSelected = ch.id === activeShowroomId;
+                return (
+                  <button
+                    key={ch.id}
+                    onClick={() => {
+                      soundEngine.playMerchSound(ch.id);
+                      setActiveShowroomId(ch.id);
+                    }}
+                    className="t-mono"
+                    style={{
+                      background: isSelected ? '#F4EFE4' : 'rgba(244,239,228,0.06)',
+                      color: isSelected ? '#0C0B0A' : 'rgba(244,239,228,0.72)',
+                      border: 'none',
+                      padding: '10px 16px',
+                      fontSize: 11,
+                      fontWeight: 700,
+                      letterSpacing: '0.07em',
+                      textTransform: 'uppercase',
+                      cursor: 'pointer',
+                      transition: 'all 0.2s ease',
+                    }}
+                  >
+                    {ch.num} · {ch.titleMain}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          {/* ROW 1: Asymmetric 1.48fr (Flagship Hoodie w/ built-in square sizes) + 1fr (Tin Canister) */}
-          <div className="posyltorg-top-row">
-            {/* 01 HOODIE FLAGSHIP CELL (Horizontal split inside cell, bleed photo, built-in square S/M/L/XL) */}
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'minmax(0, 1.05fr) minmax(0, 1fr)',
-                borderRight: '1.5px solid #181412',
-                background: '#F4EEE2',
-              }}
-              className="showcase-chapter-grid"
-            >
-              <div style={{ position: 'relative', minHeight: 320, overflow: 'hidden' }}>
-                <img
-                  src={assetUrl(hoodie.frames[0].image)}
-                  alt={hoodie.fullTitle}
-                  style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                />
-                <span
-                  className="t-tech"
+          <div className="showroom-grid">
+            {/* LEFT: Live 360° Blender 3D Stage on Pure Pitch Black */}
+            <Merch3DStage activeId={activeShowroomId} />
+
+            {/* RIGHT: Borderless Dark Configurator Panel */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 26 }}>
+              <div>
+                <div
+                  className="t-mono"
                   style={{
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    background: '#181412',
-                    color: '#F5C518',
-                    padding: '6px 10px',
-                    fontSize: 12,
-                    fontWeight: 700,
+                    fontSize: 10.5,
+                    letterSpacing: '0.12em',
+                    color: 'rgba(244,239,228,0.48)',
+                    marginBottom: 10,
                   }}
                 >
-                  №01 · ФЛАГМАН
-                </span>
+                  ЛОТ №{activeItem.num} · {activeItem.edition.toUpperCase()}
+                </div>
+
+                <h4
+                  className="t-wide"
+                  style={{
+                    fontSize: 'clamp(28px, 3.2vw, 44px)',
+                    color: '#F4EFE4',
+                    marginBottom: 14,
+                  }}
+                >
+                  {activeItem.titleMain}{' '}
+                  <span style={{ color: '#F5C518', display: 'block', marginTop: 4 }}>
+                    {activeItem.titleAccent}
+                  </span>
+                </h4>
+
+                <p style={{ fontSize: 15, lineHeight: 1.62, color: 'rgba(244,239,228,0.72)' }}>
+                  {activeItem.description}
+                </p>
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-                <div style={{ padding: '22px 22px 18px' }}>
-                  <div className="t-mono" style={{ fontSize: 10, color: '#6E665C', marginBottom: 6 }}>
-                    {hoodie.edition.toUpperCase()}
-                  </div>
-                  <div className="t-display" style={{ fontSize: 26, marginBottom: 10 }}>
-                    {hoodie.fullTitle}
-                  </div>
-                  <p style={{ fontSize: 13.5, color: '#4B453E', lineHeight: 1.5, marginBottom: 18 }}>
-                    {hoodie.material}
-                  </p>
+              <div
+                className="t-mono"
+                style={{
+                  fontSize: 11,
+                  color: 'rgba(244,239,228,0.52)',
+                  paddingTop: 18,
+                  borderTop: '1px solid rgba(244,239,228,0.12)',
+                }}
+              >
+                {activeItem.material.toUpperCase()}
+              </div>
 
-                  {/* Square Stamp Size Grid RIGHT INSIDE Hoodie Cell */}
-                  <div style={{ marginBottom: 18 }}>
-                    <div className="t-mono" style={{ fontSize: 10, color: '#5C554C', marginBottom: 8 }}>
-                      ВЫБЕРИТЕ РАЗМЕР:
-                    </div>
-                    <div style={{ display: 'flex' }}>
-                      {(['S', 'M', 'L', 'XL'] as const).map((sz, idx) => (
+              {/* Clean Borderless Dark Size Selector (when applicable) */}
+              {activeItem.sizes && (
+                <div>
+                  <div
+                    className="t-mono"
+                    style={{
+                      fontSize: 10.5,
+                      letterSpacing: '0.1em',
+                      color: 'rgba(244,239,228,0.5)',
+                      marginBottom: 10,
+                    }}
+                  >
+                    РАЗМЕР ОВЕРСАЙЗ
+                  </div>
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    {activeItem.sizes.map((sz) => {
+                      const active = hoodieSize === sz;
+                      return (
                         <button
                           key={sz}
                           onClick={() => {
@@ -678,134 +715,62 @@ export const MerchCollageSection: React.FC<MerchCollageSectionProps> = ({ onAddT
                           }}
                           className="t-tech"
                           style={{
-                            width: 38,
-                            height: 36,
-                            border: '1.5px solid #181412',
-                            borderLeft: idx > 0 ? 'none' : '1.5px solid #181412',
-                            background: hoodieSize === sz ? '#181412' : 'transparent',
-                            color: hoodieSize === sz ? '#F5C518' : '#181412',
-                            fontSize: 12,
+                            width: 48,
+                            height: 44,
+                            border: 'none',
+                            background: active ? '#F5C518' : 'rgba(244,239,228,0.08)',
+                            color: active ? '#0C0B0A' : '#F4EFE4',
+                            fontSize: 13,
                             fontWeight: 700,
                             cursor: 'pointer',
+                            transition: 'all 0.16s ease',
                           }}
                         >
                           {sz}
                         </button>
-                      ))}
-                    </div>
+                      );
+                    })}
                   </div>
+                </div>
+              )}
 
-                  <div className="t-tech" style={{ fontSize: 30, fontWeight: 700 }}>
-                    {hoodie.price.toLocaleString('ru-RU')} ₽
+              {/* Price + Confident Action Strip */}
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 20,
+                  paddingTop: 22,
+                  borderTop: '1px solid rgba(244,239,228,0.12)',
+                  flexWrap: 'wrap',
+                }}
+              >
+                <div>
+                  <div
+                    className="t-mono"
+                    style={{ fontSize: 10, color: 'rgba(244,239,228,0.45)', marginBottom: 4 }}
+                  >
+                    ЦЕНА ПРЕДЗАКАЗА
+                  </div>
+                  <div className="t-tech" style={{ fontSize: 38, fontWeight: 700, color: '#F4EFE4', lineHeight: 1 }}>
+                    {activeItem.price.toLocaleString('ru-RU')} ₽
                   </div>
                 </div>
 
-                <button className="posyltorg-cta" onClick={() => handleBuy(hoodie)}>
-                  <span>В авоську ({hoodieSize})</span>
-                  <ArrowUpRight size={16} />
+                <button
+                  className="btn btn-red"
+                  style={{ padding: '16px 28px', fontSize: 13 }}
+                  onClick={() => handleBuy(activeItem)}
+                >
+                  <ShoppingBag size={15} />
+                  <span>
+                    В авоську{activeItem.sizes ? ` (${hoodieSize})` : ''}
+                  </span>
+                  <ArrowUpRight size={15} />
                 </button>
               </div>
             </div>
-
-            {/* 02 TIN CANISTER VERTICAL CELL */}
-            <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', background: '#EFE7D8' }}>
-              <div style={{ position: 'relative', aspectRatio: '16 / 10', overflow: 'hidden' }}>
-                <img
-                  src={assetUrl(tin.frames[1].image)}
-                  alt={tin.fullTitle}
-                  style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                />
-                <span
-                  className="t-tech"
-                  style={{
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    background: '#181412',
-                    color: '#F5C518',
-                    padding: '6px 10px',
-                    fontSize: 12,
-                    fontWeight: 700,
-                  }}
-                >
-                  №02
-                </span>
-              </div>
-
-              <div style={{ padding: '18px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 14 }}>
-                <div>
-                  <div className="t-mono" style={{ fontSize: 10, color: '#6E665C', marginBottom: 4 }}>
-                    {tin.edition.toUpperCase()}
-                  </div>
-                  <div className="t-display" style={{ fontSize: 22 }}>{tin.fullTitle}</div>
-                </div>
-                <span className="t-tech" style={{ fontSize: 24, fontWeight: 700, whiteSpace: 'nowrap' }}>
-                  {tin.price.toLocaleString('ru-RU')} ₽
-                </span>
-              </div>
-
-              <button className="posyltorg-cta" onClick={() => handleBuy(tin)}>
-                <span>В авоську</span>
-                <ArrowUpRight size={16} />
-              </button>
-            </div>
-          </div>
-
-          {/* ROW 2: Compact Horizontal Ledger Cells for 03 Mug & 04 Tote */}
-          <div className="posyltorg-bottom-row">
-            {[
-              { item: mug, lot: '№03' },
-              { item: tote, lot: '№04' },
-            ].map(({ item, lot }, idx) => (
-              <div
-                key={item.id}
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: '190px minmax(0, 1fr)',
-                  borderRight: idx === 0 ? '1.5px solid #181412' : 'none',
-                  background: '#F4EEE2',
-                }}
-              >
-                <div style={{ position: 'relative', overflow: 'hidden', borderRight: '1px solid rgba(24,20,18,0.18)' }}>
-                  <img
-                    src={assetUrl(item.frames[0].image)}
-                    alt={item.fullTitle}
-                    style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', minHeight: 168 }}
-                  />
-                  <span
-                    className="t-tech"
-                    style={{
-                      position: 'absolute',
-                      top: 0,
-                      left: 0,
-                      background: '#181412',
-                      color: '#F5C518',
-                      padding: '4px 8px',
-                      fontSize: 11,
-                      fontWeight: 700,
-                    }}
-                  >
-                    {lot}
-                  </span>
-                </div>
-
-                <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-                  <div style={{ padding: '16px 20px' }}>
-                    <div className="t-mono" style={{ fontSize: 10, color: '#6E665C', marginBottom: 4 }}>
-                      {item.edition.toUpperCase()}
-                    </div>
-                    <div className="t-display" style={{ fontSize: 21, marginBottom: 6 }}>{item.fullTitle}</div>
-                    <div className="t-tech" style={{ fontSize: 22, fontWeight: 700, color: '#D6281E' }}>
-                      {item.price.toLocaleString('ru-RU')} ₽
-                    </div>
-                  </div>
-                  <button className="posyltorg-cta" onClick={() => handleBuy(item)}>
-                    <span>В авоську</span>
-                    <ArrowUpRight size={15} />
-                  </button>
-                </div>
-              </div>
-            ))}
           </div>
         </div>
       </div>

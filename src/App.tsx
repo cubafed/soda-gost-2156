@@ -14,8 +14,25 @@ import { PassportModal } from './components/ui/PassportModal';
 import { PassportResult } from './utils/passportCanvas';
 import { soundEngine } from './utils/soundEngine';
 
+const NAV_ITEMS = [
+  { id: 'chronograph', label: '1976→2026' },
+  { id: 'anatomy', label: 'Анатомия 360°' },
+  { id: 'uses', label: 'Применение' },
+  { id: 'fizz', label: 'Шипение' },
+  { id: 'calculator', label: 'Прибор ОТК' },
+  { id: 'merch', label: 'Архив 1976' },
+] as const;
+
 export default function App() {
   const navRef = useRef<HTMLElement>(null);
+  const navLinkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
+
+  const [activeNav, setActiveNav] = useState<string>('');
+  const [indicator, setIndicator] = useState<{ left: number; width: number; visible: boolean }>({
+    left: 0,
+    width: 0,
+    visible: false,
+  });
 
   const [soundOn, setSoundOn] = useState(false);
   const [passportModal, setPassportModal] = useState<PassportResult | null>(null);
@@ -26,18 +43,51 @@ export default function App() {
 
   const [scanned, setScanned] = useState(false);
 
-  // Instant native scroll theme sync for navbar
+  // Sync sliding Apple Liquid Glass active pill indicator geometry
+  useEffect(() => {
+    const updateIndicator = () => {
+      if (!activeNav) {
+        setIndicator((prev) => (prev.visible ? { ...prev, visible: false } : prev));
+        return;
+      }
+      const el = navLinkRefs.current[activeNav];
+      if (!el) return;
+      setIndicator({
+        left: el.offsetLeft,
+        width: el.offsetWidth,
+        visible: true,
+      });
+    };
+    updateIndicator();
+    window.addEventListener('resize', updateIndicator);
+    return () => window.removeEventListener('resize', updateIndicator);
+  }, [activeNav]);
+
+  // Instant native scroll theme sync + active section tracker for Liquid Glass pill
   useEffect(() => {
     const syncNav = () => {
       if (!navRef.current) return;
       const darkSections = document.querySelectorAll<HTMLElement>('[data-surface="dark"]');
-      const probeY = 28;
+      const probeY = 38;
       let onDark = false;
       darkSections.forEach((sec) => {
         const r = sec.getBoundingClientRect();
         if (r.top <= probeY && r.bottom >= probeY) onDark = true;
       });
       navRef.current.classList.toggle('nav-dark', onDark);
+
+      // Update active nav pill smoothly as user scrolls through chapters
+      const midY = window.innerHeight * 0.35;
+      let current = '';
+      for (const item of NAV_ITEMS) {
+        const sec = document.getElementById(item.id);
+        if (!sec) continue;
+        const r = sec.getBoundingClientRect();
+        if (r.top <= midY && r.bottom >= 80) {
+          current = item.id;
+        }
+      }
+      setActiveNav(current);
     };
     syncNav();
     window.addEventListener('scroll', syncNav, { passive: true });
@@ -48,7 +98,21 @@ export default function App() {
     };
   }, []);
 
+  const handleNavPointerMove = (e: React.MouseEvent<HTMLElement>) => {
+    const el = navRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty('--glass-mx', `${Math.round(e.clientX - rect.left)}px`);
+    el.style.setProperty('--glass-my', `${Math.round(e.clientY - rect.top)}px`);
+  };
+
   const scrollTo = (id: string) => {
+    if (id !== 'top') {
+      setActiveNav(id);
+      soundEngine.playToggleClick();
+    } else {
+      setActiveNav('');
+    }
     const el = document.getElementById(id);
     if (!el) return;
     const top = el.getBoundingClientRect().top + window.scrollY;
@@ -90,10 +154,33 @@ export default function App() {
 
       <div className="paper-grain-overlay" aria-hidden="true" />
 
+      {/* Genuine Apple iOS 26 Crystal-Clear Liquid Glass Optical SVG Refraction Filter */}
+      <svg width="0" height="0" style={{ position: 'absolute', pointerEvents: 'none' }} aria-hidden="true">
+        <defs>
+          <filter id="apple-liquid-glass" x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.012 0.032"
+              numOctaves="2"
+              seed="7"
+              result="liquidNoise"
+            />
+            <feGaussianBlur in="liquidNoise" stdDeviation="2.5" result="smoothMap" />
+            <feDisplacementMap
+              in="SourceGraphic"
+              in2="smoothMap"
+              scale="16"
+              xChannelSelector="R"
+              yChannelSelector="G"
+            />
+          </filter>
+        </defs>
+      </svg>
+
       {/* =====================================================================
-          FIXED HEADER
+          FLOATING APPLE iOS 26 CRYSTAL LIQUID GLASS HEADER
       ====================================================================== */}
-      <header ref={navRef} className="site-nav nav-dark">
+      <header ref={navRef} className="site-nav nav-dark" onMouseMove={handleNavPointerMove}>
         <a
           href="#top"
           className="site-nav-brand"
@@ -112,22 +199,42 @@ export default function App() {
 
         <nav>
           <ul className="site-nav-links">
-            <li><a href="#chronograph" onClick={(e) => { e.preventDefault(); scrollTo('chronograph'); }}>1976→2026</a></li>
-            <li><a href="#anatomy" onClick={(e) => { e.preventDefault(); scrollTo('anatomy'); }}>Анатомия 360°</a></li>
-            <li><a href="#uses" onClick={(e) => { e.preventDefault(); scrollTo('uses'); }}>Применение</a></li>
-            <li><a href="#fizz" onClick={(e) => { e.preventDefault(); scrollTo('fizz'); }}>Шипение</a></li>
-            <li><a href="#calculator" onClick={(e) => { e.preventDefault(); scrollTo('calculator'); }}>Прибор ОТК</a></li>
-            <li><a href="#merch" onClick={(e) => { e.preventDefault(); scrollTo('merch'); }}>Архив 1976</a></li>
+            <span
+              className="nav-liquid-indicator"
+              aria-hidden="true"
+              style={{
+                transform: `translateX(${indicator.left}px)`,
+                width: `${indicator.width}px`,
+                opacity: indicator.visible ? 1 : 0,
+              }}
+            />
+            {NAV_ITEMS.map((item) => (
+              <li key={item.id}>
+                <a
+                  ref={(el) => {
+                    navLinkRefs.current[item.id] = el;
+                  }}
+                  href={`#${item.id}`}
+                  className={activeNav === item.id ? 'is-active' : ''}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollTo(item.id);
+                  }}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
           </ul>
         </nav>
 
         <div className="site-nav-tools">
-          <button className="nav-tool-btn" onClick={toggleSound}>
+          <button className={`nav-tool-btn ${soundOn ? 'is-pressed' : ''}`} onClick={toggleSound}>
             {soundOn ? <Volume2 size={13} /> : <VolumeX size={13} />}
             <span>{soundOn ? 'Звук вкл' : 'Звук выкл'}</span>
           </button>
           <button
-            className="nav-tool-btn"
+            className={`nav-tool-btn ${cartOpen ? 'is-pressed' : ''}`}
             onClick={() => {
               soundEngine.playToggleClick();
               setCartOpen(true);
@@ -156,268 +263,215 @@ export default function App() {
       {/* 6. ANTI-SLOP OTK INSTRUMENT SPLIT-FLAP CALCULATOR */}
       <TestamentCalculator onOpenModal={(res) => setPassportModal(res)} />
 
-      {/* 7. SCROLL-DRIVEN 4-OBJECT SHOWCASE + ASYMMETRIC POSYLTORG ORDER SHEET */}
+      {/* 7. SCROLL-DRIVEN 4-OBJECT SHOWCASE + DARK 3D BLENDER SHOWROOM */}
       <MerchCollageSection onAddToCart={addToCart} />
 
       {/* =====================================================================
-          8. ANTI-SLOP FOOTER — AUTHENTIC CARDBOARD PACK CARTOUCHE & BOTTOM FLAP
-             (ZERO round "↑ НАВЕРХ" AI circle, ZERO serif italics!)
+          8. MONUMENTAL BORDERLESS DARK FOOTER (SEAMLESS FROM SHOWROOM)
+             Zero heavy cartouche frame, zero 4-cell table, pure wide «Сода пищевая»
       ====================================================================== */}
       <footer
+        data-surface="dark"
         style={{
-          background: '#EAE1D0',
-          color: '#181412',
+          background: '#0C0B0A',
+          color: '#F4EFE4',
           paddingBottom: 42,
-          overflow: 'hidden',
         }}
       >
-        {/* Solid Authentic 3-Color Pack Top Ribbon */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', height: 12 }}>
+        {/* Razor-thin 3-color pack thread */}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', height: 3 }}>
           <div style={{ background: '#D6281E' }} />
           <div style={{ background: '#F5C518' }} />
           <div style={{ background: '#E86F1F' }} />
         </div>
 
-        <div className="wrap" style={{ paddingTop: 44 }}>
-          {/* Top Row: Direct Bold Rubik Statement + Cardboard Flap Tab (Replaces AI Circle!) */}
+        <div className="wrap" style={{ paddingTop: 52 }}>
+          {/* Clean Top Statement Row (Zero boxed tabs or AI circles) */}
           <div
             style={{
               display: 'flex',
               justifyContent: 'space-between',
-              alignItems: 'flex-end',
+              alignItems: 'baseline',
               gap: 24,
               flexWrap: 'wrap',
-              marginBottom: 32,
+              marginBottom: 24,
             }}
           >
-            <div>
-              <div className="t-mono" style={{ fontSize: 11, color: '#D6281E', marginBottom: 6 }}>
-                ОСТАТОК: 0 Г · ДНО ПАЧКИ
-              </div>
-              <div className="t-display" style={{ fontSize: 'clamp(22px, 2.8vw, 34px)' }}>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 16, flexWrap: 'wrap' }}>
+              <span className="t-mono" style={{ fontSize: 10.5, color: 'rgba(244,239,228,0.42)', letterSpacing: '0.1em' }}>
+                ОСТАТОК 0 Г
+              </span>
+              <span style={{ fontSize: 15, color: 'rgba(244,239,228,0.82)' }}>
                 Вы доскроллили до дна.{' '}
-                <span className="t-soda-italic" style={{ color: '#D6281E' }}>
-                  Первый случай в истории.
-                </span>
-              </div>
+                <span style={{ color: '#F5C518' }}>Первый случай в истории.</span>
+              </span>
             </div>
 
-            {/* Cardboard Tuck-In Flap Tab */}
             <button
               onClick={() => {
                 soundEngine.playFlapSnap();
                 scrollTo('top');
               }}
-              className="t-display"
+              className="t-mono"
               style={{
-                background: '#F5C518',
-                color: '#181412',
-                border: '1.5px solid #181412',
-                borderRadius: '10px 10px 0 0',
-                padding: '13px 22px',
-                fontSize: 13,
-                fontWeight: 800,
-                letterSpacing: '0.02em',
+                background: 'none',
+                border: 'none',
+                color: '#F4EFE4',
+                fontSize: 11,
+                letterSpacing: '0.1em',
+                textTransform: 'uppercase',
                 cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 8,
-                transition: 'background 0.18s ease, color 0.18s ease',
+                padding: '6px 0',
+                opacity: 0.78,
+                transition: 'opacity 0.18s ease, color 0.18s ease',
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.background = '#D6281E';
-                e.currentTarget.style.color = '#FFFFFF';
+                e.currentTarget.style.opacity = '1';
+                e.currentTarget.style.color = '#F5C518';
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.background = '#F5C518';
-                e.currentTarget.style.color = '#181412';
+                e.currentTarget.style.opacity = '0.78';
+                e.currentTarget.style.color = '#F4EFE4';
               }}
             >
-              <span>На верхнюю полку</span>
-              <ArrowUp size={15} />
+              <span>Наверх</span>
+              <ArrowUp size={14} />
             </button>
           </div>
 
-          {/* Centerpiece: Bold Stretched «Сода пищевая» Logo Inside Authentic Rounded Triple Pack Cartouche */}
-          <div
-            style={{
-              background: '#D6281E',
-              padding: 7,
-              borderRadius: 22,
-              marginBottom: 34,
-            }}
-          >
-            <div
-              style={{
-                background: '#F5C518',
-                padding: 7,
-                borderRadius: 16,
-              }}
+          {/* Centerpiece: Monumental Edge-to-Edge Stretched Wide «Сода пищевая» (Zero Frame!) */}
+          <div style={{ padding: '18px 0 34px', userSelect: 'none' }}>
+            <svg
+              viewBox="0 0 1440 420"
+              width="100%"
+              style={{ display: 'block', overflow: 'visible' }}
+              role="img"
+              aria-label="Сода пищевая — ГОСТ 2156-76"
             >
-              <div
-                style={{
-                  position: 'relative',
-                  background: '#F4EEE2',
-                  border: '2.5px solid #E86F1F',
-                  borderRadius: 11,
-                  padding: '28px 24px 26px',
-                  userSelect: 'none',
-                }}
-              >
-                <div
-                  className="t-mono"
+              <g transform="translate(720 228) rotate(-6.5)">
+                <text
+                  x="0"
+                  y="24"
+                  textAnchor="middle"
                   style={{
-                    textAlign: 'center',
-                    fontSize: 11,
-                    letterSpacing: '0.16em',
-                    color: '#5C554C',
-                    marginBottom: 18,
+                    fontFamily: "'Roboto Flex', sans-serif",
+                    fontVariationSettings: "'wdth' 151, 'wght' 950, 'slnt' -10, 'opsz' 144",
+                    fontWeight: 950,
                   }}
+                  fontSize="300"
+                  letterSpacing="-6"
+                  fill="#F4EFE4"
                 >
-                  НАТРИЙ ДВУУГЛЕКИСЛЫЙ
-                </div>
-
-                <svg
-                  viewBox="0 0 1400 410"
-                  width="100%"
-                  style={{ display: 'block', overflow: 'visible' }}
-                  role="img"
-                  aria-label="Сода пищевая — ГОСТ 2156-76"
-                >
-                  <g transform="translate(700 226) rotate(-7.5)">
-                    <text
-                      x="0"
-                      y="22"
-                      textAnchor="middle"
-                      fontFamily="Rubik, sans-serif"
-                      fontWeight="900"
-                      fontStyle="italic"
-                      fontSize="280"
-                      letterSpacing="-14"
-                      fill="#181412"
-                    >
-                      Сода
-                    </text>
-                    <text
-                      x="20"
-                      y="128"
-                      textAnchor="middle"
-                      fontFamily="Rubik, sans-serif"
-                      fontWeight="800"
-                      fontStyle="italic"
-                      fontSize="106"
-                      letterSpacing="-3"
-                      fill="#181412"
-                    >
-                      пищевая
-                    </text>
-                  </g>
-                </svg>
-
-                {/* Bottom Cartouche Stamp Row */}
-                <div
+                  Сода
+                </text>
+                <text
+                  x="26"
+                  y="138"
+                  textAnchor="middle"
                   style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'baseline',
-                    flexWrap: 'wrap',
-                    gap: 12,
-                    marginTop: 4,
-                    padding: '0 8px',
+                    fontFamily: "'Roboto Flex', sans-serif",
+                    fontVariationSettings: "'wdth' 151, 'wght' 850, 'slnt' -10, 'opsz' 144",
+                    fontWeight: 850,
                   }}
+                  fontSize="112"
+                  letterSpacing="2"
+                  fill="#F5C518"
                 >
-                  <span className="t-mono" style={{ fontSize: 11, color: '#5C554C' }}>
-                    РАЗРЫХЛИТЕЛЬ E-500 (ii)
-                  </span>
-                  <span className="t-tech" style={{ fontSize: 13, fontWeight: 700, color: '#181412', letterSpacing: '0.06em' }}>
-                    МАССА НЕТТО 500 Г · ГОСТ 2156-76
-                  </span>
-                </div>
-              </div>
-            </div>
+                  пищевая
+                </text>
+              </g>
+            </svg>
           </div>
 
-          {/* 4-Cell Ruled Side-Panel Specification Colophon + White-Backed Print Barcode */}
-          <div className="footer-spec-grid">
-            <div className="footer-spec-cell">
-              <div className="t-mono" style={{ fontSize: 9.5, color: '#6E665C', marginBottom: 6 }}>
-                ИЗГОТОВИТЕЛЬ
+          {/* Single Clean Bottom Hairline Row (Zero 4-Cell Table!) */}
+          <div
+            style={{
+              borderTop: '1px solid rgba(244,239,228,0.12)',
+              paddingTop: 26,
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: 24,
+            }}
+          >
+            <div>
+              <div style={{ fontSize: 13.5, fontWeight: 500, color: '#F4EFE4', marginBottom: 4 }}>
+                АО «Башкирская содовая компания» · Стерлитамак
               </div>
-              <div style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.45 }}>
-                АО «Башкирская содовая компания»
-                <br />
-                г. Стерлитамак, ул. Техническая, 32
-              </div>
-            </div>
-
-            <div className="footer-spec-cell">
-              <div className="t-mono" style={{ fontSize: 9.5, color: '#6E665C', marginBottom: 6 }}>
-                УСЛОВИЯ ХРАНЕНИЯ
-              </div>
-              <div style={{ fontSize: 13, lineHeight: 1.45, color: '#3F3A34' }}>
-                Хранить в сухом месте · Передавать по наследству · Срок годности не ограничен
-              </div>
-            </div>
-
-            <div className="footer-spec-cell">
-              <div className="t-mono" style={{ fontSize: 9.5, color: '#6E665C', marginBottom: 6 }}>
-                РАЗДЕЛЫ
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px 12px' }}>
-                {[
-                  ['chronograph', '1976→2026'],
-                  ['anatomy', 'Анатомия'],
-                  ['uses', 'Применение'],
-                  ['fizz', 'Шипение'],
-                  ['calculator', 'Прибор ОТК'],
-                  ['merch', 'Архив'],
-                ].map(([id, label]) => (
-                  <a
-                    key={id}
-                    href={`#${id}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      scrollTo(id);
-                    }}
-                    className="t-mono"
-                    style={{ fontSize: 11, color: '#181412', textDecoration: 'none' }}
-                  >
-                    {label}
-                  </a>
-                ))}
+              <div className="t-mono" style={{ fontSize: 10.5, color: 'rgba(244,239,228,0.48)', letterSpacing: '0.06em' }}>
+                ГОСТ 2156-76 · ХРАНИТЬ В СУХОМ МЕСТЕ · ПЕРЕДАВАТЬ ПО НАСЛЕДСТВУ
               </div>
             </div>
 
-            <div className="footer-spec-cell" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <button
-                onClick={() => {
-                  soundEngine.playBarcodeBeep();
-                  setScanned(true);
-                }}
+            <div style={{ display: 'flex', gap: 22, flexWrap: 'wrap' }}>
+              {[
+                ['chronograph', '1976→2026'],
+                ['anatomy', 'Анатомия'],
+                ['uses', 'Применение'],
+                ['fizz', 'Шипение'],
+                ['calculator', 'Прибор ОТК'],
+                ['merch', 'Архив'],
+              ].map(([id, label]) => (
+                <a
+                  key={id}
+                  href={`#${id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollTo(id);
+                  }}
+                  className="t-mono"
+                  style={{
+                    fontSize: 10.5,
+                    letterSpacing: '0.06em',
+                    color: 'rgba(244,239,228,0.6)',
+                    textDecoration: 'none',
+                  }}
+                >
+                  {label}
+                </a>
+              ))}
+            </div>
+
+            <button
+              onClick={() => {
+                soundEngine.playBarcodeBeep();
+                setScanned(true);
+              }}
+              style={{
+                background: 'none',
+                border: 'none',
+                padding: 0,
+                cursor: 'pointer',
+                textAlign: 'right',
+              }}
+              title="Нажмите для сканирования штрихкода"
+            >
+              <svg viewBox="0 0 180 28" width="146" height="24" aria-label="Штрихкод 4 607001 890031">
+                {'101001101101001011011001010101100110100101101011001010101101001101'
+                  .split('')
+                  .map((bit, i) =>
+                    bit === '1' ? (
+                      <rect key={i} x={4 + i * 2.6} y={1} width={2} height={24} fill="#F4EFE4" opacity="0.88" />
+                    ) : null
+                  )}
+              </svg>
+              <div
+                className="t-mono"
                 style={{
-                  background: '#FFFFFF',
-                  border: '1px solid rgba(24,20,18,0.22)',
-                  padding: '10px 14px 8px',
-                  cursor: 'pointer',
-                  width: '100%',
+                  fontSize: 9.5,
+                  color: scanned ? '#F5C518' : 'rgba(244,239,228,0.52)',
+                  letterSpacing: '0.16em',
+                  marginTop: 2,
                   textAlign: 'center',
                 }}
-                title="Нажмите для сканирования штрихкода"
               >
-                <svg viewBox="0 0 180 34" width="100%" height="30" aria-label="Штрихкод 4 607001 890031">
-                  {'101001101101001011011001010101100110100101101011001010101101001101'
-                    .split('')
-                    .map((bit, i) =>
-                      bit === '1' ? (
-                        <rect key={i} x={4 + i * 2.6} y={2} width={2} height={26} fill="#181412" />
-                      ) : null
-                    )}
-                </svg>
-                <div className="t-mono" style={{ fontSize: 10, color: scanned ? '#D6281E' : '#181412', letterSpacing: '0.14em', marginTop: 2 }}>
-                  {scanned ? 'ОРИГИНАЛ БСК · ∞' : '4 607001 890031'}
-                </div>
-              </button>
-            </div>
+                {scanned ? 'ОРИГИНАЛ БСК · ∞' : '4 607001 890031'}
+              </div>
+            </button>
           </div>
         </div>
       </footer>
