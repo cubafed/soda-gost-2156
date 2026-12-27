@@ -48,6 +48,7 @@ export const TestamentCalculator: React.FC<TestamentCalculatorProps> = ({ onOpen
     <section
       id="calculator"
       data-surface="dark"
+      className="otk-section"
       style={{
         background: '#050504',
         color: '#F4EFE4',
@@ -60,6 +61,7 @@ export const TestamentCalculator: React.FC<TestamentCalculatorProps> = ({ onOpen
           Anchored cleanly to bottom-left so pure black studio void sits above the pack for the headline */}
       <div
         aria-hidden="true"
+        className="otk-backdrop-bg"
         style={{
           position: 'absolute',
           inset: 0,
@@ -121,7 +123,7 @@ export const TestamentCalculator: React.FC<TestamentCalculatorProps> = ({ onOpen
             </h2>
           </div>
 
-          <div style={{ textAlign: 'right' }}>
+          <div className="otk-header-meta" style={{ textAlign: 'right' }}>
             <div
               className="t-mono"
               style={{
@@ -156,7 +158,7 @@ export const TestamentCalculator: React.FC<TestamentCalculatorProps> = ({ onOpen
           }}
         >
           {/* LEFT COLUMN: 100% Clean Unobstructed Studio Window for the Real 3D «Сода пищевая» Pack */}
-          <div aria-hidden="true" style={{ minHeight: 360 }} />
+          <div aria-hidden="true" className="otk-pack-spacer" style={{ minHeight: 360 }} />
 
           {/* RIGHT COLUMN: ONE SINGLE CLEAN APPLE iOS 26 LIQUID GLASS PANEL (ZERO nested glass boxes!) */}
           <div
@@ -361,6 +363,7 @@ export const TestamentCalculator: React.FC<TestamentCalculatorProps> = ({ onOpen
                   ПРОИСХОЖДЕНИЕ
                 </div>
                 <div
+                  className="otk-origin-grid"
                   style={{
                     display: 'grid',
                     gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',

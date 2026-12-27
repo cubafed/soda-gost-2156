@@ -146,12 +146,12 @@ export const ScrollUsesCinema: React.FC = () => {
       }}
     >
       <div
+        className="cinema-sticky-vh"
         style={{
           position: 'sticky',
           top: 0,
           width: '100%',
-          height: '100vh',
-          minHeight: 650,
+          minHeight: 560,
           overflow: 'hidden',
           background: '#161412',
         }}
@@ -203,6 +203,7 @@ export const ScrollUsesCinema: React.FC = () => {
         {/* Right-edge Vertical Filmstrip Scroll Progress Rail */}
         <div
           aria-hidden="true"
+          className="uses-rail-desktop"
           style={{
             position: 'absolute',
             right: 20,
@@ -226,6 +227,7 @@ export const ScrollUsesCinema: React.FC = () => {
 
         {/* Viewport-Safe Editorial Overlay */}
         <div
+          className="cinema-pad"
           style={{
             position: 'relative',
             zIndex: 8,
@@ -273,7 +275,7 @@ export const ScrollUsesCinema: React.FC = () => {
               </span>
             </div>
 
-            <div style={{ display: 'flex', gap: 24 }}>
+            <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
               {USAGE_ACTS.map((u, idx) => {
                 const isCur = idx === activeIdx;
                 return (
@@ -318,7 +320,7 @@ export const ScrollUsesCinema: React.FC = () => {
               <h2
                 className="t-display"
                 style={{
-                  fontSize: 'clamp(42px, 6.8vw, 96px)',
+                  fontSize: 'clamp(28px, 6.4vw, 88px)',
                 }}
               >
                 {active.headlineTop}{' '}

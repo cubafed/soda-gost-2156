@@ -86,10 +86,45 @@ export const Merch3DStage: React.FC<Merch3DStageProps> = ({ activeId }) => {
     velocityRef.current = 0;
   }, [activeId]);
 
-  // Preload & decode all 24 Cycles WebP frames for the active item (and lazily cache all 4)
+  const [nearViewport, setNearViewport] = useState(false);
+
+  // Lazy-activate loading ONLY when #merch nears the viewport (saves ~120MB RAM on iPhone initial load!)
   useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setNearViewport(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: '500px 0px' }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // Preload & decode Cycles WebP frames ONLY when near viewport (stride-2 & single-item cache on mobile!)
+  useEffect(() => {
+    if (!nearViewport) return;
     let cancelled = false;
+    const isMobile =
+      window.innerWidth <= 900 || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
     const id = activeId;
+
+    // On mobile, free inactive items' decoded bitmaps so RAM stays tiny on iOS Safari!
+    if (isMobile) {
+      (['hoodie', 'mug', 'tin', 'tote'] as MerchModelId[]).forEach((otherId) => {
+        if (otherId !== id && cacheRef.current[otherId]) {
+          for (const b of cacheRef.current[otherId]!) {
+            if (b && b instanceof ImageBitmap) b.close();
+          }
+          delete cacheRef.current[otherId];
+        }
+      });
+    }
+
     if (!cacheRef.current[id]) {
       cacheRef.current[id] = new Array(TOTAL_FRAMES).fill(null);
     }
@@ -109,17 +144,33 @@ export const Merch3DStage: React.FC<Merch3DStageProps> = ({ activeId }) => {
         if (cancelled) return;
         let bmp: ImageBitmap | HTMLImageElement;
         if ('createImageBitmap' in window) {
-          bmp = await createImageBitmap(blob);
+          try {
+            bmp = isMobile
+              ? await createImageBitmap(blob, { resizeWidth: 560, resizeQuality: 'medium' })
+              : await createImageBitmap(blob);
+          } catch {
+            bmp = await createImageBitmap(blob);
+          }
         } else {
           const im = new Image();
-          im.src = URL.createObjectURL(blob);
+          const objUrl = URL.createObjectURL(blob);
+          im.src = objUrl;
           await new Promise<void>((r) => {
-            im.onload = () => r();
-            im.onerror = () => r();
+            im.onload = () => {
+              URL.revokeObjectURL(objUrl);
+              r();
+            };
+            im.onerror = () => {
+              URL.revokeObjectURL(objUrl);
+              r();
+            };
           });
           bmp = im;
         }
-        if (cancelled) return;
+        if (cancelled) {
+          if (bmp instanceof ImageBitmap) bmp.close();
+          return;
+        }
         arr[idx] = bmp;
         done += 1;
         if (activeIdRef.current === id) {
@@ -130,17 +181,17 @@ export const Merch3DStage: React.FC<Merch3DStageProps> = ({ activeId }) => {
       }
     };
 
-    // Load frame 1 immediately, then stride-4 waves; once active finishes, prefetch siblings lazily
+    const step = isMobile ? 2 : 1;
     loadOne(0).then(async () => {
       const tasks: Promise<void>[] = [];
-      for (let stride = 0; stride < 4; stride++) {
+      for (let stride = 0; stride < 4; stride += step) {
         for (let i = stride; i < TOTAL_FRAMES; i += 4) {
           if (i !== 0) tasks.push(loadOne(i));
         }
       }
       await Promise.all(tasks);
-      if (cancelled) return;
-      // Warm frame 0 of sibling items so tab switching never flashes blank
+      if (cancelled || isMobile) return;
+      // On desktop, warm frame 0 of sibling items so tab switching never flashes blank
       (['hoodie', 'mug', 'tin', 'tote'] as MerchModelId[]).forEach((otherId) => {
         if (otherId === id) return;
         if (!cacheRef.current[otherId]) cacheRef.current[otherId] = new Array(TOTAL_FRAMES).fill(null);
@@ -159,7 +210,7 @@ export const Merch3DStage: React.FC<Merch3DStageProps> = ({ activeId }) => {
     return () => {
       cancelled = true;
     };
-  }, [activeId]);
+  }, [activeId, nearViewport]);
 
   // 120fps Crisp Canvas Turntable Loop + Drag-to-Spin + Scroll Momentum
   useEffect(() => {
@@ -183,24 +234,40 @@ export const Merch3DStage: React.FC<Merch3DStageProps> = ({ activeId }) => {
     window.addEventListener('resize', resize);
 
     let prevX = 0;
+    let prevY = 0;
+    let axisLock: 'none' | 'x' | 'y' = 'none';
     const onDown = (e: PointerEvent) => {
       if ((e.target as HTMLElement).closest('button')) return;
       isDraggingRef.current = true;
+      axisLock = 'none';
       targetFrameRef.current = null;
       prevX = e.clientX;
+      prevY = e.clientY;
       container.style.cursor = 'grabbing';
     };
     const onMove = (e: PointerEvent) => {
       if (!isDraggingRef.current) return;
       const dx = e.clientX - prevX;
+      const dy = e.clientY - prevY;
+      if (axisLock === 'none' && (Math.abs(dx) > 5 || Math.abs(dy) > 5)) {
+        axisLock = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+      }
+      if (axisLock === 'y') {
+        // Yield smoothly to native vertical mobile scrolling!
+        isDraggingRef.current = false;
+        container.style.cursor = 'grab';
+        return;
+      }
       prevX = e.clientX;
-      // 1 full horizontal drag across ~380px = silky 360° across all 60 angles
+      prevY = e.clientY;
+      // 1 full horizontal drag across ~380px = silky 360° across all angles
       const deltaFrames = -(dx / 380) * TOTAL_FRAMES;
       frameFloatRef.current += deltaFrames;
       velocityRef.current = deltaFrames * 0.35;
     };
     const onUp = () => {
       isDraggingRef.current = false;
+      axisLock = 'none';
       container.style.cursor = 'grab';
     };
 
@@ -343,6 +410,7 @@ export const Merch3DStage: React.FC<Merch3DStageProps> = ({ activeId }) => {
   return (
     <div
       ref={containerRef}
+      className="merch-stage-box"
       style={{
         position: 'relative',
         width: '100%',
@@ -352,7 +420,7 @@ export const Merch3DStage: React.FC<Merch3DStageProps> = ({ activeId }) => {
         borderRadius: 24,
         background: '#080807',
         border: '1px solid rgba(255,255,255,0.12)',
-        touchAction: 'none',
+        touchAction: 'pan-y',
         userSelect: 'none',
         overflow: 'hidden',
         isolation: 'isolate',
@@ -413,7 +481,7 @@ export const Merch3DStage: React.FC<Merch3DStageProps> = ({ activeId }) => {
         }}
       >
         <RotateCw size={11} color="#F5C518" />
-        BLENDER CYCLES 360° · ПОТЯНИТЕ МЫШКОЙ
+        BLENDER CYCLES 360° · ПОТЯНИТЕ В СТОРОНУ
       </div>
 
       {/* Bottom Floating Apple Snell's-Law Liquid Glass Control Dock */}
@@ -449,11 +517,11 @@ export const Merch3DStage: React.FC<Merch3DStageProps> = ({ activeId }) => {
           <span>180°</span>
         </button>
 
-        <div style={{ width: 1, height: 18, background: 'rgba(255,255,255,0.2)', margin: '0 2px' }} />
+        <div className="merch-dock-zoom-extra" style={{ width: 1, height: 18, background: 'rgba(255,255,255,0.2)', margin: '0 2px' }} />
 
         <button
           onClick={() => stepZoom(0.35)}
-          className="liquid-chip"
+          className="liquid-chip merch-dock-zoom-extra"
           title="Приблизить"
           style={{ padding: '7px 9px' }}
         >
@@ -461,7 +529,7 @@ export const Merch3DStage: React.FC<Merch3DStageProps> = ({ activeId }) => {
         </button>
         <button
           onClick={() => stepZoom(-0.35)}
-          className="liquid-chip"
+          className="liquid-chip merch-dock-zoom-extra"
           title="Отдалить"
           style={{ padding: '7px 9px' }}
         >

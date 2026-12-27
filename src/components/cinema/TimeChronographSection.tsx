@@ -180,6 +180,7 @@ export const TimeChronographSection: React.FC = () => {
 
         {/* Editorial Cinema Overlay */}
         <div
+          className="cinema-pad"
           style={{
             position: 'relative',
             zIndex: 8,
@@ -247,9 +248,9 @@ export const TimeChronographSection: React.FC = () => {
                   ref={yearRef}
                   className="t-tech"
                   style={{
-                    fontSize: 'clamp(64px, 9.5vw, 138px)',
+                    fontSize: 'clamp(42px, 9.2vw, 132px)',
                     fontWeight: 700,
-                    lineHeight: 0.84,
+                    lineHeight: 0.88,
                     letterSpacing: '-0.03em',
                     color: 'rgba(244,238,226,0.96)',
                     marginBottom: 12,
@@ -261,7 +262,7 @@ export const TimeChronographSection: React.FC = () => {
                   key={era.year}
                   className="t-display fade-in-up"
                   style={{
-                    fontSize: 'clamp(28px, 4vw, 56px)',
+                    fontSize: 'clamp(22px, 3.8vw, 52px)',
                   }}
                 >
                   {era.titleTop}{' '}

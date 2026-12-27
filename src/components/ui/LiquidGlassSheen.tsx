@@ -154,6 +154,8 @@ export const LiquidGlassSheen: React.FC<LiquidGlassSheenProps> = ({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    // Skip extra WebGL2 context on mobile/iOS to save GPU VRAM and prevent Safari WebGL limits
+    if (window.innerWidth <= 900 || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) return;
     const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: false, antialias: true });
     if (!gl) return;
 

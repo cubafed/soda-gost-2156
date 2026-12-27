@@ -94,12 +94,12 @@ export const HeroCinemaSection: React.FC<HeroCinemaSectionProps> = ({ onJumpToAn
       }}
     >
       <div
+        className="cinema-sticky-vh"
         style={{
           position: 'sticky',
           top: 0,
           width: '100%',
-          height: '100vh',
-          minHeight: 660,
+          minHeight: 560,
           overflow: 'hidden',
           background: '#161513',
         }}
@@ -120,7 +120,7 @@ export const HeroCinemaSection: React.FC<HeroCinemaSectionProps> = ({ onJumpToAn
           poster={assetUrl('/seq/hero_120/frame_0001.webp')}
           muted
           playsInline
-          preload="auto"
+          preload="none"
           style={{
             position: 'absolute',
             inset: 0,
@@ -148,6 +148,7 @@ export const HeroCinemaSection: React.FC<HeroCinemaSectionProps> = ({ onJumpToAn
 
         {/* Top Telemetry Bar */}
         <div
+          className="hero-top-bar"
           style={{
             position: 'absolute',
             top: 74,
@@ -165,19 +166,19 @@ export const HeroCinemaSection: React.FC<HeroCinemaSectionProps> = ({ onJumpToAn
           <span
             className="t-mono"
             style={{
-              fontSize: 11,
+              fontSize: 10.5,
               fontWeight: 600,
-              letterSpacing: '0.13em',
+              letterSpacing: '0.12em',
               color: 'rgba(244,241,234,0.9)',
               textShadow: '0 1px 10px rgba(0,0,0,0.65)',
             }}
           >
-            ГОСТ 2156-76 · СТЕРЛИТАМАК · МАССА НЕТТО 500 Г
+            ГОСТ 2156-76 · СТЕРЛИТАМАК · 500 Г
           </span>
 
           <span
             ref={badgeTextRef}
-            className="t-mono"
+            className="t-mono hero-badge-desktop"
             style={{
               fontSize: 10.5,
               letterSpacing: '0.1em',
@@ -195,6 +196,7 @@ export const HeroCinemaSection: React.FC<HeroCinemaSectionProps> = ({ onJumpToAn
         {/* ACT 1 Overlay (0% -> 40% scroll) */}
         <div
           ref={act1OverlayRef}
+          className="hero-act-overlay"
           style={{
             position: 'absolute',
             left: 40,
@@ -213,7 +215,7 @@ export const HeroCinemaSection: React.FC<HeroCinemaSectionProps> = ({ onJumpToAn
             <h1
               className="t-display"
               style={{
-                fontSize: 'clamp(42px, 6.4vw, 90px)',
+                fontSize: 'clamp(28px, 6.2vw, 84px)',
                 color: '#F4EEE2',
                 textShadow: '0 4px 28px rgba(0,0,0,0.55)',
               }}
@@ -227,6 +229,7 @@ export const HeroCinemaSection: React.FC<HeroCinemaSectionProps> = ({ onJumpToAn
           </div>
 
           <div
+            className="hero-right-cta"
             style={{
               display: 'flex',
               flexDirection: 'column',
@@ -300,6 +303,7 @@ export const HeroCinemaSection: React.FC<HeroCinemaSectionProps> = ({ onJumpToAn
         {/* ACT 2 Overlay (56% -> 100% scroll — dark open lid match-cut into Anatomy 360°) */}
         <div
           ref={act2OverlayRef}
+          className="hero-act-overlay"
           style={{
             position: 'absolute',
             left: 40,
@@ -323,7 +327,7 @@ export const HeroCinemaSection: React.FC<HeroCinemaSectionProps> = ({ onJumpToAn
             <h2
               className="t-display"
               style={{
-                fontSize: 'clamp(36px, 5.2vw, 72px)',
+                fontSize: 'clamp(26px, 5vw, 68px)',
                 color: '#F4EEE2',
               }}
             >

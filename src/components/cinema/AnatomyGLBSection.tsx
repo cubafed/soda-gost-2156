@@ -88,6 +88,24 @@ export const AnatomyGLBSection: React.FC = () => {
   const [activeId, setActiveId] = useState<number>(1);
   const [flapOpen, setFlapOpen] = useState<boolean>(false);
   const [modelLoaded, setModelLoaded] = useState<boolean>(false);
+  const [nearAnatomy, setNearAnatomy] = useState<boolean>(false);
+
+  // Lazy-init Three.js WebGL + PMREM only when #anatomy nears viewport (prevents iOS Safari OOM on page load!)
+  useEffect(() => {
+    const el = outerSectionRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setNearAnatomy(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: '600px 0px' }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const targetRotRef = useRef({ x: 0.06, y: -0.34 });
   const isDraggingRef = useRef(false);
@@ -171,9 +189,12 @@ export const AnatomyGLBSection: React.FC = () => {
   };
 
   useEffect(() => {
+    if (!nearAnatomy) return;
     const container = mountRef.current;
     if (!container) return;
 
+    const isMobile =
+      window.innerWidth <= 900 || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
     const scene = new THREE.Scene();
 
     const getCameraZ = (w: number, h: number) => {
@@ -191,11 +212,11 @@ export const AnatomyGLBSection: React.FC = () => {
     camera.lookAt(0, 0.008, 0);
 
     const renderer = new THREE.WebGLRenderer({
-      antialias: true,
+      antialias: !isMobile,
       alpha: true,
-      powerPreference: 'high-performance',
+      powerPreference: isMobile ? 'default' : 'high-performance',
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.96;
@@ -358,7 +379,7 @@ export const AnatomyGLBSection: React.FC = () => {
         container.removeChild(renderer.domElement);
       }
     };
-  }, []);
+  }, [nearAnatomy]);
 
   return (
     <section
@@ -374,12 +395,12 @@ export const AnatomyGLBSection: React.FC = () => {
       }}
     >
       <div
+        className="cinema-sticky-vh anatomy-sticky"
         style={{
           position: 'sticky',
           top: 0,
           width: '100%',
-          height: '100vh',
-          minHeight: 700,
+          minHeight: 620,
           background: 'radial-gradient(ellipse 68% 64% at 50% 48%, #211E1B 0%, #0D0C0B 72%, #080807 100%)',
           display: 'flex',
           flexDirection: 'column',
@@ -431,6 +452,7 @@ export const AnatomyGLBSection: React.FC = () => {
           </div>
 
           <div
+            className="anatomy-active-info"
             style={{
               maxWidth: 420,
               display: 'flex',
@@ -467,15 +489,15 @@ export const AnatomyGLBSection: React.FC = () => {
           </div>
         </div>
 
-        {/* Center WebGL Stage */}
+        {/* Center WebGL Stage (pan-y allows native mobile vertical scroll while horizontal drag orbits!) */}
         <div
           style={{
             position: 'relative',
             flex: 1,
-            minHeight: 340,
+            minHeight: 240,
             width: '100%',
             margin: '4px 0 12px',
-            touchAction: 'none',
+            touchAction: 'pan-y',
             userSelect: 'none',
           }}
         >
@@ -499,8 +521,9 @@ export const AnatomyGLBSection: React.FC = () => {
           )}
         </div>
 
-        {/* Bottom 6-Node Strip */}
+        {/* Bottom 6-Node Strip (Swipeable Horizontal Rail on Mobile!) */}
         <div
+          className="anatomy-node-rail hide-scrollbar"
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(6, minmax(0, 1fr))',

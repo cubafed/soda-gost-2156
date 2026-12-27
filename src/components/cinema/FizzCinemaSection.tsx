@@ -121,6 +121,7 @@ export const FizzCinemaSection: React.FC<FizzCinemaSectionProps> = ({ onEnsureSo
         />
 
         <div
+          className="cinema-pad"
           style={{
             position: 'relative',
             zIndex: 6,
@@ -179,7 +180,7 @@ export const FizzCinemaSection: React.FC<FizzCinemaSectionProps> = ({ onEnsureSo
               <h2
                 className="t-display"
                 style={{
-                  fontSize: 'clamp(40px, 6.2vw, 88px)',
+                  fontSize: 'clamp(26px, 5.8vw, 82px)',
                 }}
               >
                 Самый узнаваемый

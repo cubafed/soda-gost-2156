@@ -608,7 +608,7 @@ export const MerchCollageSection: React.FC<MerchCollageSectionProps> = ({ onAddT
             </div>
 
             {/* Apple Liquid Glass 4-Object Selector Pill Bar */}
-            <div className="liquid-glass-pill" style={{ display: 'flex', flexWrap: 'wrap', gap: 4, padding: 4 }}>
+            <div className="liquid-glass-pill showroom-tabs-pill hide-scrollbar" style={{ display: 'flex', flexWrap: 'wrap', gap: 4, padding: 4 }}>
               {CHAPTERS.map((ch) => {
                 const isSelected = ch.id === activeShowroomId;
                 return (

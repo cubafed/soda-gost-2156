@@ -765,17 +765,21 @@ body {
 
 .avoska-backdrop {
   position: fixed;
-  inset: 0;
-  z-index: 500;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 600;
   display: flex;
   justify-content: flex-end;
   padding: 12px;
-  background: rgba(5, 5, 4, 0.56);
+  background: rgba(5, 5, 4, 0.62);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .avoska-backdrop.is-open {
@@ -795,23 +799,23 @@ body {
   color: #f4efe4;
   background: linear-gradient(
     165deg,
-    rgba(24, 22, 20, 0.86) 0%,
-    rgba(11, 10, 9, 0.92) 55%,
-    rgba(19, 17, 15, 0.88) 100%
+    rgba(22, 20, 18, 0.90) 0%,
+    rgba(11, 10, 9, 0.95) 55%,
+    rgba(18, 16, 14, 0.93) 100%
   );
-  backdrop-filter: blur(28px) saturate(220%);
-  -webkit-backdrop-filter: blur(28px) saturate(220%);
+  backdrop-filter: blur(28px) saturate(215%);
+  -webkit-backdrop-filter: blur(28px) saturate(215%);
   border: 1px solid rgba(255, 255, 255, 0.22);
   box-shadow:
-    -24px 12px 68px rgba(0, 0, 0, 0.62),
+    -24px 12px 68px rgba(0, 0, 0, 0.65),
     inset 0 1.5px 1px rgba(255, 255, 255, 0.42),
     inset 1.5px 0 1.5px rgba(255, 255, 255, 0.18),
     inset 0 -1px 2px rgba(255, 255, 255, 0.10);
-  transform: translate3d(108%, 0, 0) scale(0.96);
+  transform: translate3d(104%, 0, 0) scale(0.98);
   opacity: 0.4;
   transition:
-    transform 0.52s cubic-bezier(0.22, 1.12, 0.36, 1),
-    opacity 0.32s ease;
+    transform 0.38s cubic-bezier(0.22, 1.08, 0.36, 1),
+    opacity 0.26s ease;
 }
 
 .avoska-backdrop.is-open .avoska-sheet {
@@ -923,15 +927,27 @@ body {
   transform: scale(0.93);
 }
 
+/* Mobile Floating Apple iOS 26 Liquid Glass Bottom Navigation Dock */
+.mobile-glass-dock {
+  display: none;
+}
+
+.cinema-sticky-vh {
+  height: 100vh;
+  height: 100dvh;
+}
+
+.hide-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 @media (max-width: 1024px) {
   .site-nav-inner {
     padding: 0 20px;
-  }
-  .avoska-backdrop {
-    padding: 0;
-  }
-  .avoska-sheet {
-    border-radius: 22px 0 0 22px;
   }
   .site-nav-links {
     display: none;
@@ -944,6 +960,205 @@ body {
   .otk-console-grid,
   .otk-editorial-grid {
     grid-template-columns: 1fr !important;
-    gap: 32px !important;
+    gap: 28px !important;
+  }
+
+  /* Show sleek iOS 26 Liquid Glass floating chapter dock on tablets & phones */
+  .mobile-glass-dock {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    z-index: 120;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px;
+    border-radius: 9999px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    background: linear-gradient(
+      180deg,
+      rgba(26, 24, 22, 0.78) 0%,
+      rgba(13, 12, 11, 0.86) 100%
+    );
+    backdrop-filter: blur(22px) saturate(225%);
+    -webkit-backdrop-filter: blur(22px) saturate(225%);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    box-shadow:
+      0 14px 36px rgba(0, 0, 0, 0.52),
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.45);
+  }
+
+  .mobile-dock-item {
+    flex: 0 0 auto;
+    padding: 8px 13px;
+    border-radius: 9999px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: rgba(244, 239, 228, 0.76);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .mobile-dock-item.is-active {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(245, 197, 24, 0.22) 100%);
+    border-color: rgba(245, 197, 24, 0.78);
+    color: #f5c518;
+    font-weight: 600;
+  }
+
+  .anatomy-node-rail {
+    display: flex !important;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+  }
+
+  .anatomy-node-rail > button {
+    flex: 0 0 148px;
+    scroll-snap-align: start;
+  }
+
+  .otk-backdrop-bg {
+    background-size: 136% auto !important;
+    background-position: 26% 220px !important;
+  }
+
+  .otk-pack-spacer {
+    min-height: 290px !important;
+  }
+
+  .site-footer-mobile-pad {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom)) !important;
+  }
+}
+
+@media (max-width: 720px) {
+  .site-nav {
+    height: 52px;
+  }
+  .site-nav-inner {
+    padding: 0 14px;
+    gap: 8px;
+  }
+  .site-nav-brand {
+    font-size: 11px;
+    padding: 4px 6px;
+    gap: 7px;
+  }
+  .nav-tool-btn {
+    padding: 6px 10px;
+    font-size: 10px;
+  }
+  .sound-label-desktop {
+    display: none;
+  }
+
+  .hero-top-bar {
+    top: 62px !important;
+    left: 16px !important;
+    right: 16px !important;
+  }
+  .hero-badge-desktop {
+    display: none !important;
+  }
+  .hero-act-overlay {
+    left: 16px !important;
+    right: 16px !important;
+    bottom: 78px !important;
+    gap: 16px !important;
+    align-items: flex-start !important;
+  }
+  .hero-right-cta {
+    align-items: flex-start !important;
+    width: 100%;
+  }
+  .hero-right-cta > div:last-child {
+    justify-content: flex-start !important;
+    width: 100%;
+  }
+  .hero-right-cta .btn {
+    padding: 12px 15px !important;
+    font-size: 10.5px !important;
+  }
+
+  .cinema-pad {
+    padding: 64px 16px 86px !important;
+  }
+  .uses-rail-desktop {
+    display: none !important;
+  }
+  .anatomy-sticky {
+    padding: 62px 16px 82px !important;
+    min-height: 100dvh !important;
+  }
+  .anatomy-active-info {
+    align-items: flex-start !important;
+    text-align: left !important;
+    max-width: 100% !important;
+    gap: 6px !important;
+  }
+  .anatomy-active-info p {
+    font-size: 12.5px !important;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .otk-section {
+    padding: 72px 0 88px !important;
+  }
+  .otk-header-meta {
+    text-align: left !important;
+  }
+  .otk-origin-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .showroom-tabs-pill {
+    width: 100%;
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .showroom-tabs-pill .liquid-chip {
+    flex: 0 0 auto;
+    padding: 8px 12px !important;
+    font-size: 10px !important;
+  }
+
+  .merch-stage-box {
+    min-height: 340px !important;
+    aspect-ratio: 1 / 1 !important;
+  }
+  .merch-dock-zoom-extra {
+    display: none !important;
+  }
+
+  .avoska-backdrop {
+    padding: 0;
+    align-items: flex-end;
+    justify-content: stretch;
+  }
+  .avoska-sheet {
+    border-radius: 24px 24px 0 0;
+    width: 100%;
+    max-width: 100%;
+    height: 92dvh;
+    background: linear-gradient(168deg, rgba(20, 18, 17, 0.96) 0%, rgba(10, 9, 8, 0.98) 100%);
+    transform: translate3d(0, 104%, 0);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .avoska-backdrop.is-open .avoska-sheet {
+    transform: translate3d(0, 0, 0);
   }
 }

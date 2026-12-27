@@ -334,9 +334,13 @@ export default function App() {
           </nav>
 
           <div className="site-nav-tools">
-            <button className={`nav-tool-btn ${soundOn ? 'is-pressed' : ''}`} onClick={toggleSound}>
-              {soundOn ? <Volume2 size={13} /> : <VolumeX size={13} />}
-              <span>{soundOn ? 'Звук вкл' : 'Звук выкл'}</span>
+            <button
+              className={`nav-tool-btn ${soundOn ? 'is-pressed' : ''}`}
+              onClick={toggleSound}
+              aria-label={soundOn ? 'Выключить звук' : 'Включить звук'}
+            >
+              {soundOn ? <Volume2 size={14} /> : <VolumeX size={14} />}
+              <span className="sound-label-desktop">{soundOn ? 'Звук вкл' : 'Звук выкл'}</span>
             </button>
             <button
               className={`nav-tool-btn ${cartOpen ? 'is-pressed' : ''}`}
@@ -350,6 +354,25 @@ export default function App() {
           </div>
         </div>
       </header>
+
+      {/* Mobile Floating Apple iOS 26 Liquid Glass Bottom Chapter Dock (<= 1024px, hidden when Avoska is open!) */}
+      {!cartOpen && (
+        <nav className="mobile-glass-dock hide-scrollbar" aria-label="Разделы сайта">
+          {NAV_ITEMS.map((item) => (
+            <a
+              key={item.id}
+              href={`#${item.id}`}
+              className={`mobile-dock-item ${activeNav === item.id ? 'is-active' : ''}`}
+              onClick={(e) => {
+                e.preventDefault();
+                scrollTo(item.id);
+              }}
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+      )}
 
       <div className={`site-stage ${cartOpen ? 'is-sheet-open' : ''}`}>
 
@@ -380,6 +403,7 @@ export default function App() {
       ====================================================================== */}
       <footer
         data-surface="dark"
+        className="site-footer-mobile-pad"
         style={{
           background: '#0C0B0A',
           color: '#F4EFE4',
