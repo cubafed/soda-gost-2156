@@ -221,6 +221,22 @@ export default function App() {
     setCartOpen(true);
   };
 
+  const changeCartItemSize = (id: string, newSize: string) => {
+    setCartItems((prev) => {
+      const target = prev.find((i) => i.id === id);
+      if (!target || target.size === newSize) return prev;
+      const baseId = id.replace(/-(S|M|L|XL)$/, '');
+      const nextKey = `${baseId}-${newSize}`;
+      const existing = prev.find((i) => i.id === nextKey && i.id !== id);
+      if (existing) {
+        return prev
+          .map((i) => (i.id === nextKey ? { ...i, qty: i.qty + target.qty } : i))
+          .filter((i) => i.id !== id);
+      }
+      return prev.map((i) => (i.id === id ? { ...i, id: nextKey, size: newSize } : i));
+    });
+  };
+
   const cartQty = cartItems.reduce((s, i) => s + i.qty, 0);
 
   return (
@@ -229,7 +245,7 @@ export default function App() {
       <PackOpeningPreloader />
 
       {/* =====================================================================
-          120 FPS GPU APPLE iOS 26 CRYSTAL LIQUID GLASS HEADER
+          FULL-WIDTH EDGE-TO-EDGE 120 FPS GPU APPLE iOS 26 LIQUID GLASS HEADER
       ====================================================================== */}
       <header ref={navRef} className="site-nav nav-dark" onMouseMove={handleNavPointerMove}>
         <LiquidGlassSheen
@@ -237,102 +253,105 @@ export default function App() {
           pointerY={navPointer.y}
           active={isScrubbing}
           dark={navDark}
-          radius={27}
+          radius={0}
         />
-        <a
-          href="#top"
-          className="site-nav-brand"
-          onClick={(e) => {
-            e.preventDefault();
-            scrollTo('top');
-          }}
-        >
-          <span className="brand-tri-bar" aria-hidden="true">
-            <span style={{ background: '#D6281E' }} />
-            <span style={{ background: '#F5C518' }} />
-            <span style={{ background: '#E86F1F' }} />
-          </span>
-          <span>Сода · ГОСТ 2156-76</span>
-        </a>
-
-        <nav style={{ position: 'relative' }}>
-          <ul
-            ref={navTrackRef}
-            className={`site-nav-links ${isScrubbing ? 'is-scrubbing' : ''}`}
-            onPointerDown={onTrackPointerDown}
-            onPointerMove={onTrackPointerMove}
-            onPointerUp={onTrackPointerUp}
-            onPointerCancel={onTrackPointerUp}
-            title="Нажмите или зажмите и потяните влево/вправо, чтобы пролистывать презентацию"
-          >
-            <span
-              className={`nav-liquid-indicator ${isScrubbing ? 'is-scrubbing' : ''}`}
-              aria-hidden="true"
-              style={{
-                transform: `translateX(${indicator.left}px) scale(${isScrubbing ? 1.14 : 1})`,
-                width: `${indicator.width}px`,
-                opacity: indicator.visible ? 1 : 0,
-              }}
-            />
-            {NAV_ITEMS.map((item) => (
-              <li key={item.id}>
-                <a
-                  ref={(el) => {
-                    navLinkRefs.current[item.id] = el;
-                  }}
-                  href={`#${item.id}`}
-                  draggable={false}
-                  className={activeNav === item.id ? 'is-active' : ''}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    if (suppressClickRef.current) return;
-                    scrollTo(item.id);
-                  }}
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-
-          {/* Floating Liquid Glass Scrubbing Readout Tooltip when Hold-Dragging! */}
-          {isScrubbing && (
-            <div
-              className="liquid-glass-pill t-mono"
-              style={{
-                position: 'absolute',
-                top: 'calc(100% + 10px)',
-                left: `${indicator.left + indicator.width * 0.5}px`,
-                transform: 'translateX(-50%)',
-                padding: '5px 12px',
-                fontSize: 10,
-                letterSpacing: '0.1em',
-                color: '#F5C518',
-                whiteSpace: 'nowrap',
-                pointerEvents: 'none',
-              }}
-            >
-              СКРОЛЛ ПРЕЗЕНТАЦИИ · {scrubPct}%
-            </div>
-          )}
-        </nav>
-
-        <div className="site-nav-tools">
-          <button className={`nav-tool-btn ${soundOn ? 'is-pressed' : ''}`} onClick={toggleSound}>
-            {soundOn ? <Volume2 size={13} /> : <VolumeX size={13} />}
-            <span>{soundOn ? 'Звук вкл' : 'Звук выкл'}</span>
-          </button>
-          <button
-            className={`nav-tool-btn ${cartOpen ? 'is-pressed' : ''}`}
-            onClick={() => {
-              soundEngine.playToggleClick();
-              setCartOpen(true);
+        <div className="site-nav-inner">
+          <a
+            href="#top"
+            className="site-nav-brand"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollTo('top');
             }}
           >
-            <span>Авоська ({cartQty})</span>
-          </button>
+            <span className="brand-tri-bar" aria-hidden="true">
+              <span style={{ background: '#D6281E' }} />
+              <span style={{ background: '#F5C518' }} />
+              <span style={{ background: '#E86F1F' }} />
+            </span>
+            <span>Сода · ГОСТ 2156-76</span>
+          </a>
+
+          <nav style={{ position: 'relative' }}>
+            <ul
+              ref={navTrackRef}
+              className={`site-nav-links ${isScrubbing ? 'is-scrubbing' : ''}`}
+              onPointerDown={onTrackPointerDown}
+              onPointerMove={onTrackPointerMove}
+              onPointerUp={onTrackPointerUp}
+              onPointerCancel={onTrackPointerUp}
+            >
+              <span
+                className={`nav-liquid-indicator ${isScrubbing ? 'is-scrubbing' : ''}`}
+                aria-hidden="true"
+                style={{
+                  transform: `translateX(${indicator.left}px) scale(${isScrubbing ? 1.14 : 1})`,
+                  width: `${indicator.width}px`,
+                  opacity: indicator.visible ? 1 : 0,
+                }}
+              />
+              {NAV_ITEMS.map((item) => (
+                <li key={item.id}>
+                  <a
+                    ref={(el) => {
+                      navLinkRefs.current[item.id] = el;
+                    }}
+                    href={`#${item.id}`}
+                    draggable={false}
+                    className={activeNav === item.id ? 'is-active' : ''}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      if (suppressClickRef.current) return;
+                      scrollTo(item.id);
+                    }}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+
+            {/* Floating Liquid Glass Scrubbing Readout Tooltip when Hold-Dragging! */}
+            {isScrubbing && (
+              <div
+                className="liquid-glass-pill t-mono"
+                style={{
+                  position: 'absolute',
+                  top: 'calc(100% + 10px)',
+                  left: `${indicator.left + indicator.width * 0.5}px`,
+                  transform: 'translateX(-50%)',
+                  padding: '5px 12px',
+                  fontSize: 10,
+                  letterSpacing: '0.1em',
+                  color: '#F5C518',
+                  whiteSpace: 'nowrap',
+                  pointerEvents: 'none',
+                }}
+              >
+                СКРОЛЛ ПРЕЗЕНТАЦИИ · {scrubPct}%
+              </div>
+            )}
+          </nav>
+
+          <div className="site-nav-tools">
+            <button className={`nav-tool-btn ${soundOn ? 'is-pressed' : ''}`} onClick={toggleSound}>
+              {soundOn ? <Volume2 size={13} /> : <VolumeX size={13} />}
+              <span>{soundOn ? 'Звук вкл' : 'Звук выкл'}</span>
+            </button>
+            <button
+              className={`nav-tool-btn ${cartOpen ? 'is-pressed' : ''}`}
+              onClick={() => {
+                soundEngine.playToggleClick();
+                setCartOpen(true);
+              }}
+            >
+              <span>Авоська ({cartQty})</span>
+            </button>
+          </div>
         </div>
       </header>
+
+      <div className={`site-stage ${cartOpen ? 'is-sheet-open' : ''}`}>
 
       {/* 1. SCROLL-DRIVEN 120-FRAME CYCLES HERO + 60-FRAME CRYSTAL BURST */}
       <HeroCinemaSection onJumpToAnatomy={() => scrollTo('chronograph')} />
@@ -562,22 +581,40 @@ export default function App() {
           </div>
         </div>
       </footer>
+      </div>
 
-      {/* DRAWER & PASSPORT MODAL */}
+      {/* KINETIC LIQUID GLASS AVOSKA SHEET & PASSPORT MODAL */}
       <AvoskaDrawer
         open={cartOpen}
         items={cartItems}
         onClose={() => setCartOpen(false)}
+        onUpdateQty={(id, delta) =>
+          setCartItems((prev) =>
+            prev
+              .map((i) => (i.id === id ? { ...i, qty: i.qty + delta } : i))
+              .filter((i) => i.qty > 0)
+          )
+        }
+        onChangeSize={changeCartItemSize}
         onRemove={(id) => setCartItems((prev) => prev.filter((i) => i.id !== id))}
+        onClear={() => {
+          setCartItems([]);
+          setCheckedOut(false);
+        }}
         onQuickAdd={(pick) =>
           addToCart({
             id: pick.id,
             title: pick.title,
             price: pick.price,
+            size: pick.defaultSize,
             image: pick.image,
           })
         }
         onCheckout={() => setCheckedOut(true)}
+        onResetCheckout={() => {
+          setCartItems([]);
+          setCheckedOut(false);
+        }}
         onJumpToMerch={() => scrollTo('merch')}
         checkedOut={checkedOut}
       />

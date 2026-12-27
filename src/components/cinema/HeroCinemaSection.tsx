@@ -104,7 +104,7 @@ export const HeroCinemaSection: React.FC<HeroCinemaSectionProps> = ({ onJumpToAn
           background: '#161513',
         }}
       >
-        {/* Crisp 120-Frame Scroll-Driven Cycles Sequence (ZERO ghosting!) */}
+        {/* Crisp 120-Frame Scroll-Driven Cycles Sequence (Original Choreography!) */}
         <CrispScrollCanvas
           basePath={assetUrl('/seq/hero_120/frame_')}
           frameCount={120}

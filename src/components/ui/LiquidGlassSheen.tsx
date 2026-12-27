@@ -57,13 +57,22 @@ void main() {
   vec2 px = v_uv * u_res;
   vec2 halfRes = u_res * 0.5;
   vec2 p = px - halfRes;
-  float r = min(u_radius, min(halfRes.x, halfRes.y));
+  bool fullBar = u_radius < 1.0;
 
-  float d = sdRoundedBox(p, halfRes - vec2(0.5), r);
-  if (d > 0.0) discard;
-
-  float distIn = max(0.0, -d);
-  vec2 n = calcNormal(p, halfRes - vec2(0.5), r);
+  float distIn;
+  vec2 n;
+  if (fullBar) {
+    float dTop = px.y;
+    float dBot = u_res.y - px.y;
+    distIn = min(dTop, dBot);
+    n = dBot < dTop ? vec2(0.0, 1.0) : vec2(0.0, -1.0);
+  } else {
+    float r = min(u_radius, min(halfRes.x, halfRes.y));
+    float d = sdRoundedBox(p, halfRes - vec2(0.5), r);
+    if (d > 0.0) discard;
+    distIn = max(0.0, -d);
+    n = calcNormal(p, halfRes - vec2(0.5), r);
+  }
 
   // Curved glass bevel profile (0 at inner glass, 1 right at outer rim)
   float bevelW = 14.0;

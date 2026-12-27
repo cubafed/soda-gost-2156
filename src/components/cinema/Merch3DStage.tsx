@@ -7,14 +7,14 @@ export type MerchModelId = 'hoodie' | 'mug' | 'tin' | 'tote';
 
 const TOTAL_FRAMES = 60;
 
-// Photorealistic Blender 5.3.1 Cycles Metal GPU 60-Frame 360° Turntable Sequences + Macro Detail Focus Points
+// Photorealistic Blender 5.3.1 Cycles Metal GPU 360° Turntable Sequences + Macro Detail Focus Points
 const MERCH_CYCLES_CFG: Record<
   MerchModelId,
   {
     seqPrefix: string;
     detailLabel: string;
-    detailFrame: number; // 0..59 best hero angle for macro inspection
-    detailOrigin: string; // CSS transform-origin for silky hardware-accelerated macro zoom
+    detailFrame: number;
+    detailOrigin: string;
     detailScale: number;
   }
 > = {
@@ -80,7 +80,8 @@ export const Merch3DStage: React.FC<Merch3DStageProps> = ({ activeId }) => {
   useEffect(() => {
     setMacroZoom(false);
     setManualZoom(1);
-    frameFloatRef.current = TOTAL_FRAMES - 6;
+    // Reset zoom & give a brief crisp settle-in spin when switching items (zero idle CPU afterwards!)
+    frameFloatRef.current = TOTAL_FRAMES - 4;
     targetFrameRef.current = 0;
     velocityRef.current = 0;
   }, [activeId]);
