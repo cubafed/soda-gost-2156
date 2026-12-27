@@ -9,9 +9,7 @@ interface EraScene {
   titleItalic: string;
   story: string;
   packNote: string;
-  bgImage: string;
-  filter: string;
-  packFilter: string;
+  image: string;
 }
 
 const ERAS: EraScene[] = [
@@ -22,9 +20,7 @@ const ERAS: EraScene[] = [
     titleItalic: 'и полная пачка.',
     story: 'Гранёный стакан в подстаканнике, эмалированный чайник в горошек и свежая картонная коробка из Стерлитамака.',
     packNote: '500 г · только с завода',
-    bgImage: '/images/era-1976.jpg',
-    filter: 'brightness(0.76) sepia(0.12) contrast(1.04)',
-    packFilter: 'brightness(0.95) sepia(0.10) contrast(1.04) drop-shadow(0 20px 28px rgba(18,12,6,0.58))',
+    image: '/images/era_1976_with_soda.jpg',
   },
   {
     year: 1996,
@@ -33,9 +29,7 @@ const ERAS: EraScene[] = [
     titleItalic: 'и оранжевая линия.',
     story: 'Единственное обновление за полвека: надпись «Сода пищевая» ложится по диагонали, а внутри рамки появляется тёплый оранжевый штрих.',
     packNote: '360 г · пережила первый переезд',
-    bgImage: '/images/manifesto-macro.jpg',
-    filter: 'brightness(0.42) blur(4px) contrast(1.08)',
-    packFilter: 'brightness(1.02) contrast(1.04) drop-shadow(0 26px 40px rgba(0,0,0,0.68))',
+    image: '/images/era_1996_with_soda.jpg',
   },
   {
     year: 2026,
@@ -44,9 +38,7 @@ const ERAS: EraScene[] = [
     titleItalic: 'и всё та же пачка.',
     story: 'Вокруг двенадцать раз упростили телефоны, логотипы и кухни — но тронуть эту картонную коробку так никто и не посмел.',
     packNote: '240 г · половина всё ещё на месте',
-    bgImage: '/images/era-2026.jpg',
-    filter: 'brightness(0.78) contrast(1.03)',
-    packFilter: 'brightness(1.0) contrast(1.02) drop-shadow(0 22px 30px rgba(24,20,16,0.44))',
+    image: '/images/era_2026_with_soda.jpg',
   },
 ];
 
@@ -81,7 +73,7 @@ export const TimeChronographSection: React.FC = () => {
       bgImgRefs.current.forEach((img, idx) => {
         if (!img) return;
         const local = idx === 0 ? p : idx === 1 ? w1 : w2;
-        img.style.transform = `scale(${1.04 + local * 0.05})`;
+        img.style.transform = `scale(${1.01 + local * 0.045})`;
       });
 
       if (yearRef.current) {
@@ -143,7 +135,7 @@ export const TimeChronographSection: React.FC = () => {
           background: '#171412',
         }}
       >
-        {/* Background Era Plates wiping smoothly behind the immovable soda pack */}
+        {/* 3 Single-Image Physically Relit Era Scenes with Soda Directly Seated on the Table */}
         {ERAS.map((item, idx) => (
           <div
             key={item.year}
@@ -162,13 +154,12 @@ export const TimeChronographSection: React.FC = () => {
               ref={(el) => {
                 bgImgRefs.current[idx] = el;
               }}
-              src={assetUrl(item.bgImage)}
-              alt={`Эпоха ${item.year}`}
+              src={assetUrl(item.image)}
+              alt={`Эпоха ${item.year} — Сода пищевая на столе`}
               style={{
                 width: '100%',
                 height: '100%',
                 objectFit: 'cover',
-                filter: item.filter,
                 willChange: 'transform',
               }}
             />
@@ -181,42 +172,13 @@ export const TimeChronographSection: React.FC = () => {
             position: 'absolute',
             inset: 0,
             background:
-              'linear-gradient(180deg, rgba(20,17,15,0.62) 0%, rgba(20,17,15,0.04) 30%, rgba(20,17,15,0.08) 58%, rgba(20,17,15,0.88) 100%)',
+              'linear-gradient(180deg, rgba(20,17,15,0.58) 0%, rgba(20,17,15,0.0) 26%, rgba(20,17,15,0.04) 58%, rgba(20,17,15,0.88) 100%)',
             pointerEvents: 'none',
             zIndex: 5,
           }}
         />
 
-        {/* THE REAL SODA PACK — Natural Realistic Table Scale, Seated Directly on the Table Surface (ZERO drafting box, ZERO giant monolith!) */}
-        <div
-          aria-hidden="true"
-          style={{
-            position: 'absolute',
-            left: '50%',
-            top: '48%',
-            transform: 'translate(-50%, -50%)',
-            width: 'clamp(420px, 46vw, 660px)',
-            aspectRatio: '16 / 9',
-            pointerEvents: 'none',
-            zIndex: 6,
-            display: 'grid',
-            placeItems: 'center',
-          }}
-        >
-          <img
-            src={assetUrl('/images/pack_locked_cutout.png')}
-            alt="Пачка Соды пищевой ГОСТ 2156-76"
-            style={{
-              width: '100%',
-              height: '100%',
-              objectFit: 'contain',
-              filter: era.packFilter,
-              transition: 'filter 0.45s ease',
-            }}
-          />
-        </div>
-
-        {/* Pure Editorial Cinema Overlay */}
+        {/* Editorial Cinema Overlay */}
         <div
           style={{
             position: 'relative',
@@ -228,7 +190,6 @@ export const TimeChronographSection: React.FC = () => {
             justifyContent: 'space-between',
           }}
         >
-          {/* Top Row */}
           <div
             style={{
               display: 'flex',
@@ -254,7 +215,7 @@ export const TimeChronographSection: React.FC = () => {
                       background: 'none',
                       border: 'none',
                       borderBottom: isCur ? '2px solid #F5C71A' : '2px solid transparent',
-                      color: isCur ? '#F4EEE2' : 'rgba(244,238,226,0.52)',
+                      color: isCur ? '#F4EEE2' : 'rgba(244,238,226,0.58)',
                       padding: '4px 0',
                       fontSize: 12,
                       fontWeight: isCur ? 700 : 500,
@@ -270,7 +231,6 @@ export const TimeChronographSection: React.FC = () => {
             </div>
           </div>
 
-          {/* Bottom Cinema Lockup */}
           <div>
             <div
               style={{
@@ -291,7 +251,7 @@ export const TimeChronographSection: React.FC = () => {
                     fontWeight: 700,
                     lineHeight: 0.82,
                     letterSpacing: '-0.03em',
-                    color: 'rgba(244,238,226,0.94)',
+                    color: 'rgba(244,238,226,0.96)',
                     marginBottom: 12,
                   }}
                 >
@@ -315,7 +275,7 @@ export const TimeChronographSection: React.FC = () => {
               </div>
 
               <div key={`story-${era.year}`} className="fade-in-up" style={{ maxWidth: 400 }}>
-                <p style={{ fontSize: 15, lineHeight: 1.6, color: 'rgba(244,238,226,0.9)', marginBottom: 12 }}>
+                <p style={{ fontSize: 15, lineHeight: 1.6, color: 'rgba(244,238,226,0.92)', marginBottom: 12 }}>
                   {era.story}
                 </p>
                 <div className="t-serif-italic" style={{ fontSize: 20, color: '#F5C71A' }}>
