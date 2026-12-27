@@ -11,7 +11,7 @@ import { TestamentCalculator } from './components/cinema/TestamentCalculator';
 import { MerchCollageSection } from './components/cinema/MerchCollageSection';
 import { AvoskaDrawer, CartItem } from './components/ui/AvoskaDrawer';
 import { PassportModal } from './components/ui/PassportModal';
-import { LiquidGlassFilters } from './components/ui/LiquidGlassFilters';
+import { LiquidGlassSheen } from './components/ui/LiquidGlassSheen';
 import { PassportResult } from './utils/passportCanvas';
 import { soundEngine } from './utils/soundEngine';
 
@@ -30,6 +30,8 @@ export default function App() {
   const navLinkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
 
   const [activeNav, setActiveNav] = useState<string>('');
+  const [navDark, setNavDark] = useState<boolean>(true);
+  const [navPointer, setNavPointer] = useState<{ x: number; y: number }>({ x: 0.5, y: 0.25 });
   const [indicator, setIndicator] = useState<{ left: number; width: number; visible: boolean }>({
     left: 0,
     width: 0,
@@ -147,6 +149,7 @@ export default function App() {
         if (r.top <= probeY && r.bottom >= probeY) onDark = true;
       });
       navRef.current.classList.toggle('nav-dark', onDark);
+      setNavDark((prev) => (prev === onDark ? prev : onDark));
 
       // Update active nav pill smoothly as user scrolls through chapters
       const midY = window.innerHeight * 0.35;
@@ -174,8 +177,9 @@ export default function App() {
     const el = navRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
-    el.style.setProperty('--glass-mx', `${Math.round(e.clientX - rect.left)}px`);
-    el.style.setProperty('--glass-my', `${Math.round(e.clientY - rect.top)}px`);
+    const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+    const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / Math.max(1, rect.height)));
+    setNavPointer({ x: nx, y: ny });
   };
 
   const scrollTo = (id: string) => {
@@ -224,15 +228,17 @@ export default function App() {
       {/* 3D Cardboard Flap Opening Preloader */}
       <PackOpeningPreloader />
 
-      <div className="paper-grain-overlay" aria-hidden="true" />
-
-      {/* Genuine Apple iOS 26 Snell's-Law Convex Optical Lens + RGB Chromatic Dispersion Filters */}
-      <LiquidGlassFilters />
-
       {/* =====================================================================
-          FLOATING APPLE iOS 26 CRYSTAL LIQUID GLASS HEADER
+          120 FPS GPU APPLE iOS 26 CRYSTAL LIQUID GLASS HEADER
       ====================================================================== */}
       <header ref={navRef} className="site-nav nav-dark" onMouseMove={handleNavPointerMove}>
+        <LiquidGlassSheen
+          pointerX={navPointer.x}
+          pointerY={navPointer.y}
+          active={isScrubbing}
+          dark={navDark}
+          radius={27}
+        />
         <a
           href="#top"
           className="site-nav-brand"
@@ -434,33 +440,31 @@ export default function App() {
               role="img"
               aria-label="Сода пищевая — ГОСТ 2156-76"
             >
-              <g transform="translate(720 228) rotate(-6.5)">
+              <g transform="translate(720 228) rotate(-6.5) skewX(-6)">
                 <text
                   x="0"
-                  y="24"
+                  y="20"
                   textAnchor="middle"
                   style={{
-                    fontFamily: "'Roboto Flex', sans-serif",
-                    fontVariationSettings: "'wdth' 151, 'wght' 950, 'slnt' -10, 'opsz' 144",
-                    fontWeight: 950,
+                    fontFamily: "'Unbounded', sans-serif",
+                    fontWeight: 800,
                   }}
-                  fontSize="300"
-                  letterSpacing="-6"
+                  fontSize="260"
+                  letterSpacing="-10"
                   fill="#F4EFE4"
                 >
                   Сода
                 </text>
                 <text
-                  x="26"
-                  y="138"
+                  x="22"
+                  y="132"
                   textAnchor="middle"
                   style={{
-                    fontFamily: "'Roboto Flex', sans-serif",
-                    fontVariationSettings: "'wdth' 151, 'wght' 850, 'slnt' -10, 'opsz' 144",
-                    fontWeight: 850,
+                    fontFamily: "'Unbounded', sans-serif",
+                    fontWeight: 700,
                   }}
-                  fontSize="112"
-                  letterSpacing="2"
+                  fontSize="94"
+                  letterSpacing="-2"
                   fill="#F5C518"
                 >
                   пищевая

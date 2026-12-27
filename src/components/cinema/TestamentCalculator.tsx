@@ -187,9 +187,9 @@ export const TestamentCalculator: React.FC<TestamentCalculatorProps> = ({ onOpen
                   <span
                     className="t-wide"
                     style={{
-                      fontSize: 'clamp(64px, 6.8vw, 102px)',
-                      fontVariationSettings: "'wdth' 126, 'wght' 900, 'opsz' 144",
-                      lineHeight: 0.9,
+                      fontSize: 'clamp(56px, 6vw, 90px)',
+                      fontWeight: 700,
+                      lineHeight: 0.95,
                       letterSpacing: '-0.035em',
                       color: '#F4EFE4',
                     }}
@@ -294,10 +294,10 @@ export const TestamentCalculator: React.FC<TestamentCalculatorProps> = ({ onOpen
                     <div
                       className="t-wide"
                       style={{
-                        fontSize: 22,
-                        fontVariationSettings: "'wdth' 125, 'wght' 800",
+                        fontSize: 21,
+                        fontWeight: 700,
                         color: '#F4EFE4',
-                        lineHeight: 1.1,
+                        lineHeight: 1.15,
                       }}
                     >
                       {val}

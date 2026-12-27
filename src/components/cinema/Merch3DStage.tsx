@@ -76,13 +76,13 @@ export const Merch3DStage: React.FC<Merch3DStageProps> = ({ activeId }) => {
   const targetFrameRef = useRef<number | null>(null);
   const isDraggingRef = useRef(false);
 
-  // Reset zoom & give a crisp spin-in impulse when switching objects
+  // Reset zoom & give a brief crisp settle-in spin when switching items (zero idle CPU afterwards!)
   useEffect(() => {
     setMacroZoom(false);
     setManualZoom(1);
-    targetFrameRef.current = null;
-    frameFloatRef.current = 0;
-    velocityRef.current = 0.28;
+    frameFloatRef.current = TOTAL_FRAMES - 6;
+    targetFrameRef.current = 0;
+    velocityRef.current = 0;
   }, [activeId]);
 
   // Preload & decode all 24 Cycles WebP frames for the active item (and lazily cache all 4)
@@ -129,13 +129,30 @@ export const Merch3DStage: React.FC<Merch3DStageProps> = ({ activeId }) => {
       }
     };
 
-    // Load frame 1 immediately, then stride-4 waves so 360° spins smoothly within milliseconds
-    loadOne(0).then(() => {
+    // Load frame 1 immediately, then stride-4 waves; once active finishes, prefetch siblings lazily
+    loadOne(0).then(async () => {
+      const tasks: Promise<void>[] = [];
       for (let stride = 0; stride < 4; stride++) {
         for (let i = stride; i < TOTAL_FRAMES; i += 4) {
-          if (i !== 0) loadOne(i);
+          if (i !== 0) tasks.push(loadOne(i));
         }
       }
+      await Promise.all(tasks);
+      if (cancelled) return;
+      // Warm frame 0 of sibling items so tab switching never flashes blank
+      (['hoodie', 'mug', 'tin', 'tote'] as MerchModelId[]).forEach((otherId) => {
+        if (otherId === id) return;
+        if (!cacheRef.current[otherId]) cacheRef.current[otherId] = new Array(TOTAL_FRAMES).fill(null);
+        if (!cacheRef.current[otherId]![0]) {
+          fetch(assetUrl(`${MERCH_CYCLES_CFG[otherId].seqPrefix}0001.webp`))
+            .then((r) => (r.ok ? r.blob() : null))
+            .then((b) => (b && 'createImageBitmap' in window ? createImageBitmap(b) : null))
+            .then((bmp) => {
+              if (bmp && cacheRef.current[otherId]) cacheRef.current[otherId]![0] = bmp;
+            })
+            .catch(() => {});
+        }
+      });
     });
 
     return () => {
@@ -227,10 +244,12 @@ export const Merch3DStage: React.FC<Merch3DStageProps> = ({ activeId }) => {
             frameFloatRef.current = targetFrameRef.current;
             targetFrameRef.current = null;
           }
-        } else if (!macroZoomRef.current) {
-          // Silky smooth 60-angle studio turntable spin + inertia decay
-          frameFloatRef.current += 0.16 + velocityRef.current;
-          velocityRef.current *= 0.91;
+        } else if (Math.abs(velocityRef.current) > 0.004) {
+          // Pure action-driven momentum decay (settles cleanly to 0% idle GPU!)
+          frameFloatRef.current += velocityRef.current;
+          velocityRef.current *= 0.90;
+        } else {
+          velocityRef.current = 0;
         }
       }
 

@@ -460,7 +460,7 @@ const ScrollProductChapter: React.FC<ChapterProps> = ({
                 )}
 
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
-                  <span className="t-wide" style={{ fontSize: 30, fontWeight: 900 }}>
+                  <span className="t-wide" style={{ fontSize: 28, fontWeight: 700 }}>
                     {chapter.price.toLocaleString('ru-RU')} ₽
                   </span>
                   <button
@@ -743,7 +743,7 @@ export const MerchCollageSection: React.FC<MerchCollageSectionProps> = ({ onAddT
                   >
                     ЦЕНА ПРЕДЗАКАЗА
                   </div>
-                  <div className="t-wide" style={{ fontSize: 36, fontWeight: 900, color: '#F4EFE4', lineHeight: 1 }}>
+                  <div className="t-wide" style={{ fontSize: 32, fontWeight: 700, color: '#F4EFE4', lineHeight: 1 }}>
                     {activeItem.price.toLocaleString('ru-RU')} ₽
                   </div>
                 </div>
