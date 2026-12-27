@@ -381,7 +381,7 @@ export default function App() {
             }}
           >
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 16, flexWrap: 'wrap' }}>
-              <span className="t-mono" style={{ fontSize: 10.5, color: 'rgba(244,239,228,0.42)', letterSpacing: '0.1em' }}>
+              <span className="t-mono" style={{ fontSize: 11, color: 'rgba(244,239,228,0.58)', letterSpacing: '0.09em' }}>
                 ОСТАТОК 0 Г
               </span>
               <span style={{ fontSize: 15, color: 'rgba(244,239,228,0.82)' }}>

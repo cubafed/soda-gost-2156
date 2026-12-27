@@ -439,7 +439,7 @@ const ScrollProductChapter: React.FC<ChapterProps> = ({
                             soundEngine.playToggleClick();
                             onSelectSize(sz);
                           }}
-                          className="t-tech"
+                          className="t-wide"
                           style={{
                             width: 36,
                             height: 36,
@@ -448,7 +448,7 @@ const ScrollProductChapter: React.FC<ChapterProps> = ({
                             background: selectedSize === sz ? '#181412' : 'transparent',
                             color: selectedSize === sz ? '#F5C518' : '#181412',
                             fontSize: 12,
-                            fontWeight: 700,
+                            fontWeight: 800,
                             cursor: 'pointer',
                           }}
                         >
@@ -460,7 +460,7 @@ const ScrollProductChapter: React.FC<ChapterProps> = ({
                 )}
 
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
-                  <span className="t-tech" style={{ fontSize: 32, fontWeight: 700 }}>
+                  <span className="t-wide" style={{ fontSize: 30, fontWeight: 900 }}>
                     {chapter.price.toLocaleString('ru-RU')} ₽
                   </span>
                   <button
@@ -702,15 +702,16 @@ export const MerchCollageSection: React.FC<MerchCollageSectionProps> = ({ onAddT
                             soundEngine.playToggleClick();
                             setHoodieSize(sz);
                           }}
-                          className="t-tech"
+                          className="t-wide"
                           style={{
                             width: 48,
                             height: 44,
                             border: 'none',
+                            borderRadius: 3,
                             background: active ? '#F5C518' : 'rgba(244,239,228,0.08)',
                             color: active ? '#0C0B0A' : '#F4EFE4',
                             fontSize: 13,
-                            fontWeight: 700,
+                            fontWeight: 800,
                             cursor: 'pointer',
                             transition: 'all 0.16s ease',
                           }}
@@ -742,7 +743,7 @@ export const MerchCollageSection: React.FC<MerchCollageSectionProps> = ({ onAddT
                   >
                     ЦЕНА ПРЕДЗАКАЗА
                   </div>
-                  <div className="t-tech" style={{ fontSize: 38, fontWeight: 700, color: '#F4EFE4', lineHeight: 1 }}>
+                  <div className="t-wide" style={{ fontSize: 36, fontWeight: 900, color: '#F4EFE4', lineHeight: 1 }}>
                     {activeItem.price.toLocaleString('ru-RU')} ₽
                   </div>
                 </div>

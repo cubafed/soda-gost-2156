@@ -19,11 +19,11 @@
   --soda-yellow: #f5c518;
   --soda-orange: #e86f1f;
 
-  /* Authentic Wide Sharp-Edged Soda Packaging Typography (Roboto Flex Wide + Dela Gothic One) */
-  --font-display: 'Dela Gothic One', 'Roboto Flex', sans-serif;
+  /* Authentic Wide Sharp-Edged Soda Packaging Typography (Roboto Flex Wide + Golos Text + JetBrains Mono) */
+  --font-display: 'Roboto Flex', sans-serif;
   --font-wide: 'Roboto Flex', sans-serif;
-  --font-tech: 'Tektur', sans-serif;
-  --font-mono: 'PT Mono', monospace;
+  --font-tech: 'Tektur', 'Roboto Flex', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
   --font-sans: 'Golos Text', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-serif: 'Roboto Flex', sans-serif;
 }
@@ -74,7 +74,9 @@ body {
 /* Typography Roles */
 .t-mono {
   font-family: var(--font-mono);
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
+  font-feature-settings: 'zero' 0;
 }
 
 .t-tech {
@@ -82,30 +84,33 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Ultra-Wide Heavy Poster Display (Dela Gothic One — sharp wide industrial silhouette) */
+/* Primary Heavy Wide Industrial Display (Roboto Flex Extended Black — exact «Сода пищевая» geometry + native ₽) */
 .t-display {
   font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: -0.02em;
+  font-variation-settings: 'wdth' 138, 'wght' 900, 'opsz' 144;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.025em;
   line-height: 0.96;
 }
 
-/* Authentic Sharp Extended Grotesque matching real «Сода пищевая» box (Roboto Flex wdth 151) */
+/* Ultra-Wide Heavy Grotesque Accent (Roboto Flex wdth 148 + native ₽) */
 .t-wide {
   font-family: var(--font-wide);
-  font-variation-settings: 'wdth' 151, 'wght' 900, 'opsz' 144;
+  font-variation-settings: 'wdth' 148, 'wght' 900, 'opsz' 144;
   font-weight: 900;
+  font-variant-numeric: tabular-nums;
   letter-spacing: -0.025em;
-  line-height: 0.94;
+  line-height: 0.96;
 }
 
 /* Slanted Wide Sharp Soda Accent (Roboto Flex Wide + true optical slant -10) */
 .t-serif-italic,
 .t-soda-italic {
   font-family: var(--font-wide);
-  font-variation-settings: 'wdth' 151, 'wght' 900, 'slnt' -10, 'opsz' 144;
+  font-variation-settings: 'wdth' 144, 'wght' 900, 'slnt' -10, 'opsz' 144;
   font-weight: 900;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
 }
 
 .t-kicker {
@@ -210,19 +215,24 @@ body {
   padding: 0 14px 0 18px;
   border-radius: 9999px;
 
-  /* Crystal-clear Apple iOS 26 Snell's-Law Liquid Glass (LOW blur so optical edge bend & magnification shine!) */
-  background: rgba(255, 253, 248, 0.18);
-  backdrop-filter: url(#apple-lg-pill) blur(2.5px) saturate(230%) brightness(1.06);
-  -webkit-backdrop-filter: blur(12px) saturate(230%) brightness(1.06);
+  /* Juicy Apple iOS 26 Snell's-Law Liquid Glass w/ strong top/bottom optical edge bend & RGB prismatic lip */
+  background: linear-gradient(
+    180deg,
+    rgba(255, 253, 248, 0.28) 0%,
+    rgba(255, 253, 248, 0.14) 55%,
+    rgba(255, 253, 248, 0.22) 100%
+  );
+  backdrop-filter: url(#apple-lg-nav) blur(1.2px) saturate(250%) brightness(1.08);
+  -webkit-backdrop-filter: blur(12px) saturate(240%) brightness(1.08);
 
-  border: 1px solid rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.84);
   box-shadow:
-    0 12px 34px rgba(18, 14, 10, 0.14),
-    0 2px 6px rgba(18, 14, 10, 0.06),
-    inset 0 1.5px 0.5px rgba(255, 255, 255, 0.98),
-    inset 0 -1.5px 1px rgba(255, 255, 255, 0.45),
-    inset 2px 0 1.5px rgba(255, 255, 255, 0.56),
-    inset -2px 0 1.5px rgba(255, 255, 255, 0.56);
+    0 14px 38px rgba(18, 14, 10, 0.16),
+    0 2px 6px rgba(18, 14, 10, 0.08),
+    inset 0 1.5px 0.5px rgba(255, 255, 255, 1),
+    inset 0 -1.5px 1.5px rgba(255, 255, 255, 0.52),
+    inset 2.5px 0 2px rgba(255, 255, 255, 0.62),
+    inset -2.5px 0 2px rgba(255, 255, 255, 0.62);
   color: var(--ink);
   transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
@@ -236,33 +246,38 @@ body {
   pointer-events: none;
   background:
     radial-gradient(
-      240px circle at var(--glass-mx, 50%) var(--glass-my, 50%),
-      rgba(255, 255, 255, 0.36) 0%,
-      rgba(255, 255, 255, 0.06) 44%,
+      260px circle at var(--glass-mx, 50%) var(--glass-my, 50%),
+      rgba(255, 255, 255, 0.42) 0%,
+      rgba(255, 255, 255, 0.08) 44%,
       transparent 72%
     ),
     linear-gradient(
       180deg,
-      rgba(255, 255, 255, 0.34) 0%,
-      rgba(255, 255, 255, 0.0) 24%,
-      rgba(255, 255, 255, 0.0) 84%,
-      rgba(255, 255, 255, 0.18) 100%
+      rgba(255, 255, 255, 0.38) 0%,
+      rgba(255, 255, 255, 0.0) 26%,
+      rgba(255, 255, 255, 0.0) 82%,
+      rgba(255, 255, 255, 0.20) 100%
     );
   z-index: 1;
 }
 
 .site-nav.nav-dark {
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: url(#apple-lg-pill) blur(2.5px) saturate(235%) brightness(1.16);
-  -webkit-backdrop-filter: blur(12px) saturate(235%) brightness(1.16);
-  border-color: rgba(255, 255, 255, 0.46);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.13) 0%,
+    rgba(20, 18, 16, 0.36) 52%,
+    rgba(255, 255, 255, 0.09) 100%
+  );
+  backdrop-filter: url(#apple-lg-nav) blur(1.2px) saturate(255%) brightness(1.18);
+  -webkit-backdrop-filter: blur(12px) saturate(245%) brightness(1.18);
+  border-color: rgba(255, 255, 255, 0.52);
   box-shadow:
-    0 12px 36px rgba(0, 0, 0, 0.36),
-    0 2px 8px rgba(0, 0, 0, 0.18),
-    inset 0 1.5px 0.5px rgba(255, 255, 255, 0.78),
-    inset 0 -1.5px 1px rgba(255, 255, 255, 0.26),
-    inset 2px 0 1.5px rgba(255, 255, 255, 0.38),
-    inset -2px 0 1.5px rgba(255, 255, 255, 0.38);
+    0 14px 40px rgba(0, 0, 0, 0.42),
+    0 2px 8px rgba(0, 0, 0, 0.22),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.88),
+    inset 0 -1.5px 1.5px rgba(255, 255, 255, 0.30),
+    inset 2px 0 2px rgba(255, 255, 255, 0.42),
+    inset -2px 0 2px rgba(255, 255, 255, 0.42);
   color: #ffffff;
 }
 
@@ -360,12 +375,19 @@ body {
   left: 0;
   border-radius: 9999px;
   pointer-events: none;
-  background: rgba(255, 255, 255, 0.48);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.62) 0%,
+    rgba(255, 255, 255, 0.32) 55%,
+    rgba(255, 255, 255, 0.46) 100%
+  );
+  backdrop-filter: url(#apple-lg-droplet) saturate(230%) brightness(1.14);
+  -webkit-backdrop-filter: blur(6px) saturate(220%);
   border: 1.5px solid rgba(255, 255, 255, 0.96);
   box-shadow:
-    0 4px 16px rgba(24, 20, 18, 0.12),
+    0 4px 16px rgba(24, 20, 18, 0.14),
     inset 0 1.5px 1.5px rgba(255, 255, 255, 1),
-    inset 0 -1.5px 2px rgba(24, 20, 18, 0.08);
+    inset 0 -1.5px 2px rgba(24, 20, 18, 0.10);
   transition:
     transform 0.38s cubic-bezier(0.32, 1.24, 0.38, 1),
     width 0.38s cubic-bezier(0.32, 1.24, 0.38, 1),
@@ -375,24 +397,33 @@ body {
 }
 
 .site-nav.nav-dark .nav-liquid-indicator {
-  background: rgba(255, 255, 255, 0.14);
-  border: 1.5px solid rgba(255, 255, 255, 0.78);
+  background: linear-gradient(
+    180deg,
+    rgba(245, 197, 24, 0.24) 0%,
+    rgba(245, 197, 24, 0.12) 55%,
+    rgba(255, 255, 255, 0.14) 100%
+  );
+  border: 1.5px solid rgba(245, 197, 24, 0.82);
   box-shadow:
-    0 0 22px rgba(255, 255, 255, 0.20),
-    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.85),
-    inset 0 -1px 2px rgba(255, 255, 255, 0.16);
+    0 0 20px rgba(245, 197, 24, 0.24),
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.78),
+    inset 0 -1px 2px rgba(245, 197, 24, 0.22);
 }
 
 /* Live Apple iOS 26 Magnifying Liquid Droplet while Hold-Dragging to Scrub! */
 .nav-liquid-indicator.is-scrubbing {
   transition: opacity 0.15s ease, box-shadow 0.15s ease;
-  background: rgba(255, 255, 255, 0.24) !important;
+  background: linear-gradient(
+    180deg,
+    rgba(245, 197, 24, 0.36) 0%,
+    rgba(255, 255, 255, 0.22) 100%
+  ) !important;
   border-color: rgba(255, 255, 255, 0.98) !important;
   box-shadow:
-    0 0 28px rgba(245, 197, 24, 0.35),
-    0 8px 24px rgba(0, 0, 0, 0.32),
-    inset 0 2px 3px rgba(255, 255, 255, 0.95),
-    inset 0 -2px 3px rgba(255, 255, 255, 0.35) !important;
+    0 0 28px rgba(245, 197, 24, 0.45),
+    0 8px 24px rgba(0, 0, 0, 0.34),
+    inset 0 2px 3px rgba(255, 255, 255, 0.98),
+    inset 0 -2px 3px rgba(245, 197, 24, 0.42) !important;
 }
 
 .site-nav-links a {
@@ -403,8 +434,9 @@ body {
   color: inherit;
   text-decoration: none;
   font-family: var(--font-mono);
+  font-weight: 500;
   font-size: 11px;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   padding: 7px 14px;
   border-radius: 9999px;
@@ -412,6 +444,7 @@ body {
   opacity: 0.78;
   transition:
     opacity 0.2s ease,
+    color 0.2s ease,
     transform 0.2s cubic-bezier(0.32, 1.24, 0.42, 1),
     border-color 0.2s ease,
     background 0.2s ease,
@@ -420,13 +453,17 @@ body {
 
 .site-nav-links a:hover {
   opacity: 1;
-  background: rgba(255, 255, 255, 0.09);
-  border-color: rgba(255, 255, 255, 0.32);
+  background: rgba(255, 255, 255, 0.10);
+  border-color: rgba(255, 255, 255, 0.34);
 }
 
 .site-nav-links a.is-active {
   opacity: 1;
-  font-weight: 700;
+  font-weight: 600;
+}
+
+.site-nav.nav-dark .site-nav-links a.is-active {
+  color: #f5c518;
 }
 
 /* Tactile Press Ring Border on Click */

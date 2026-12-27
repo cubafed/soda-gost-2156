@@ -289,7 +289,7 @@ export const AvoskaDrawer: React.FC<AvoskaDrawerProps> = ({
             <span className="t-mono" style={{ fontSize: 11, fontWeight: 700 }}>
               ИТОГО ПО НАКЛАДНОЙ:
             </span>
-            <span className="t-tech" style={{ fontSize: 24, fontWeight: 700, color: '#D92B24' }}>
+            <span className="t-wide" style={{ fontSize: 22, fontWeight: 900, color: '#D92B24' }}>
               {total.toLocaleString('ru-RU')} ₽
             </span>
           </div>

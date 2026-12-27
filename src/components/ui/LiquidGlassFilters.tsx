@@ -2,19 +2,20 @@ import React, { useMemo } from 'react';
 
 /**
  * Generates a mathematically authentic Snell's-Law Convex Optical Lens Displacement Map
- * (identical optical principle to Apple iOS 26 / macOS Tahoe Liquid Glass):
+ * (same physical principle as Apple iOS 26 / macOS Tahoe Liquid Glass):
  *   - R channel = horizontal ray bend (0.5 neutral, <0.5 bends left, >0.5 bends right)
  *   - G channel = vertical ray bend   (0.5 neutral, <0.5 bends up,   >0.5 bends down)
- *   - Center region: gentle convex parabolic dome magnification (~1.05x)
- *   - Curved outer bevel rim: steep Snell's-law refraction (n1=1.0 -> n2=1.52) so any
- *     scrolling image or text visibly bends, stretches, and shimmers along the glass rim!
+ *   - Center region: convex parabolic dome magnification
+ *   - Curved outer bevel rim: steep Snell's-law refraction (n1=1.0 -> n2=1.52) so scrolling
+ *     text and imagery visibly bend, magnify, and split into prismatic RGB along the glass lip!
  */
 function generateSnellLensDataUrl(
   w: number,
   h: number,
   radiusPx: number,
   bevelWidthPx: number,
-  domeMag = 0.14
+  domeMag = 0.16,
+  edgeStrength = 0.48
 ): string {
   if (typeof document === 'undefined') return '';
   const canvas = document.createElement('canvas');
@@ -34,7 +35,6 @@ function generateSnellLensDataUrl(
 
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      // Signed distance to rounded rectangle (pill/card)
       const px = x + 0.5 - hw;
       const py = y + 0.5 - hh;
       const qx = Math.abs(px) - bx;
@@ -43,12 +43,10 @@ function generateSnellLensDataUrl(
       const oy = Math.max(qy, 0);
       const outside = Math.hypot(ox, oy);
       const inside = Math.min(Math.max(qx, qy), 0);
-      const sdf = outside + inside - r; // <= 0 inside shape
+      const sdf = outside + inside - r;
 
-      // Distance inward from outer glass rim
       const distIn = Math.max(0, -sdf);
 
-      // Outward surface unit normal along SDF gradient
       let nx = 0;
       let ny = 0;
       if (outside > 0.0001) {
@@ -62,19 +60,15 @@ function generateSnellLensDataUrl(
         ny = Math.sign(py);
       }
 
-      // 1. Steep Snell's-law edge bevel refraction (0 at inner bevel edge -> 1 at outer rim)
       const edgeT = Math.max(0, Math.min(1, 1 - distIn / bevelWidthPx));
-      // Spherical glass lip slope: sin(theta) with realistic glass IOR=1.52 bend
       const edgeSlope = Math.sin(edgeT * Math.PI * 0.5);
-      const edgeRefract = edgeSlope * edgeSlope * 0.46;
+      const edgeRefract = edgeSlope * edgeSlope * edgeStrength;
 
-      // 2. Subtle convex center dome magnification (pulls rays gently inward from center)
       const normX = px / hw;
       const normY = py / hh;
-      const centerMagX = -normX * domeMag * (1 - edgeT * 0.5);
-      const centerMagY = -normY * domeMag * (1 - edgeT * 0.5);
+      const centerMagX = -normX * domeMag * (1 - edgeT * 0.45);
+      const centerMagY = -normY * domeMag * (1 - edgeT * 0.45);
 
-      // Combine rim refraction (pulls background inward along edge normal) + center magnification
       const dx = -nx * edgeRefract + centerMagX;
       const dy = -ny * edgeRefract + centerMagY;
 
@@ -91,15 +85,19 @@ function generateSnellLensDataUrl(
 }
 
 /**
- * Mounts two genuine Apple iOS 26 optical SVG filters in the DOM:
- *   - `#apple-lg-pill`: Stadium pill lens w/ strong curved edge refraction + RGB chromatic dispersion
- *   - `#apple-lg-card`: Rounded card lens w/ crisp optical bevel edge bend + subtle RGB dispersion
+ * Four purpose-tuned Apple iOS 26 optical SVG lenses:
+ *   1. `#apple-lg-nav`:     Wide top navbar — strong Snell's-law top/bottom rim bend + vivid RGB chromatic edge dispersion + convex dome magnification
+ *   2. `#apple-lg-droplet`: Sliding active/scrubbing pill inside navbar — juicy convex water-drop magnification over nav labels & page content
+ *   3. `#apple-lg-dock`:    Fast single-pass optical lens for 60fps live canvas overlay docks (zero GPU compositor stutter!)
+ *   4. `#apple-lg-card`:    Rounded card optical lens for OTK Calculator panels
  */
 export const LiquidGlassFilters: React.FC = () => {
-  const pillMap = useMemo(() => generateSnellLensDataUrl(512, 56, 28, 17, 0.14), []);
-  const cardMap = useMemo(() => generateSnellLensDataUrl(384, 240, 26, 26, 0.08), []);
+  const navMap = useMemo(() => generateSnellLensDataUrl(640, 52, 26, 20, 0.18, 0.50), []);
+  const dropletMap = useMemo(() => generateSnellLensDataUrl(144, 38, 19, 14, 0.26, 0.50), []);
+  const dockMap = useMemo(() => generateSnellLensDataUrl(180, 38, 19, 13, 0.14, 0.46), []);
+  const cardMap = useMemo(() => generateSnellLensDataUrl(320, 200, 24, 24, 0.08, 0.44), []);
 
-  if (!pillMap || !cardMap) return null;
+  if (!navMap || !dropletMap || !dockMap || !cardMap) return null;
 
   return (
     <svg
@@ -109,129 +107,54 @@ export const LiquidGlassFilters: React.FC = () => {
       aria-hidden="true"
     >
       <defs>
-        {/* 1. APPLE iOS 26 STADIUM PILL OPTICAL LENS (Navbar & Floating Docks) */}
-        <filter
-          id="apple-lg-pill"
-          x="0%"
-          y="0%"
-          width="100%"
-          height="100%"
-          colorInterpolationFilters="sRGB"
-        >
-          <feImage href={pillMap} preserveAspectRatio="none" result="lensMap" />
+        {/* 1. TOP NAVBAR: JUICY APPLE iOS 26 SNELL'S-LAW + RGB CHROMATIC DISPERSION */}
+        <filter id="apple-lg-nav" x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">
+          <feImage href={navMap} preserveAspectRatio="none" result="navLens" />
 
-          {/* Red channel — strongest edge refraction for authentic prismatic rainbow lip */}
-          <feDisplacementMap
-            in="SourceGraphic"
-            in2="lensMap"
-            scale="34"
-            xChannelSelector="R"
-            yChannelSelector="G"
-            result="dispR"
-          />
-          <feColorMatrix
-            in="dispR"
-            type="matrix"
-            values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"
-            result="chanR"
-          />
+          <feDisplacementMap in="SourceGraphic" in2="navLens" scale="46" xChannelSelector="R" yChannelSelector="G" result="nR0" />
+          <feColorMatrix in="nR0" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="nR" />
 
-          {/* Green channel — mid refraction */}
-          <feDisplacementMap
-            in="SourceGraphic"
-            in2="lensMap"
-            scale="28"
-            xChannelSelector="R"
-            yChannelSelector="G"
-            result="dispG"
-          />
-          <feColorMatrix
-            in="dispG"
-            type="matrix"
-            values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0"
-            result="chanG"
-          />
+          <feDisplacementMap in="SourceGraphic" in2="navLens" scale="36" xChannelSelector="R" yChannelSelector="G" result="nG0" />
+          <feColorMatrix in="nG0" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="nG" />
 
-          {/* Blue channel — tighter refraction creating crisp RGB edge shimmer */}
-          <feDisplacementMap
-            in="SourceGraphic"
-            in2="lensMap"
-            scale="22"
-            xChannelSelector="R"
-            yChannelSelector="G"
-            result="dispB"
-          />
-          <feColorMatrix
-            in="dispB"
-            type="matrix"
-            values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"
-            result="chanB"
-          />
+          <feDisplacementMap in="SourceGraphic" in2="navLens" scale="26" xChannelSelector="R" yChannelSelector="G" result="nB0" />
+          <feColorMatrix in="nB0" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="nB" />
 
-          <feBlend in="chanR" in2="chanG" mode="screen" result="rg" />
-          <feBlend in="rg" in2="chanB" mode="screen" result="refractRGB" />
-          <feGaussianBlur in="refractRGB" stdDeviation="0.6" />
+          <feBlend in="nR" in2="nG" mode="screen" result="nRG" />
+          <feBlend in="nRG" in2="nB" mode="screen" result="nRGB" />
+          <feGaussianBlur in="nRGB" stdDeviation="0.45" />
         </filter>
 
-        {/* 2. APPLE iOS 26 ROUNDED CARD OPTICAL LENS (OTK Calculator Panels) */}
-        <filter
-          id="apple-lg-card"
-          x="0%"
-          y="0%"
-          width="100%"
-          height="100%"
-          colorInterpolationFilters="sRGB"
-        >
-          <feImage href={cardMap} preserveAspectRatio="none" result="cardMap" />
+        {/* 2. SLIDING ACTIVE / SCRUBBING LIQUID DROPLET (Convex magnifying lens pill!) */}
+        <filter id="apple-lg-droplet" x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">
+          <feImage href={dropletMap} preserveAspectRatio="none" result="dropLens" />
+          <feDisplacementMap in="SourceGraphic" in2="dropLens" scale="30" xChannelSelector="R" yChannelSelector="G" result="dropDisp" />
+          <feGaussianBlur in="dropDisp" stdDeviation="0.3" />
+        </filter>
 
-          <feDisplacementMap
-            in="SourceGraphic"
-            in2="cardMap"
-            scale="28"
-            xChannelSelector="R"
-            yChannelSelector="G"
-            result="cDispR"
-          />
-          <feColorMatrix
-            in="cDispR"
-            type="matrix"
-            values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"
-            result="cR"
-          />
+        {/* 3. ULTRA-FAST SINGLE-PASS OPTICAL PILL (Zero-lag 60fps over live 3D Canvas!) */}
+        <filter id="apple-lg-pill" x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">
+          <feImage href={dockMap} preserveAspectRatio="none" result="dockLens" />
+          <feDisplacementMap in="SourceGraphic" in2="dockLens" scale="28" xChannelSelector="R" yChannelSelector="G" result="dockDisp" />
+          <feGaussianBlur in="dockDisp" stdDeviation="0.4" />
+        </filter>
 
-          <feDisplacementMap
-            in="SourceGraphic"
-            in2="cardMap"
-            scale="24"
-            xChannelSelector="R"
-            yChannelSelector="G"
-            result="cDispG"
-          />
-          <feColorMatrix
-            in="cDispG"
-            type="matrix"
-            values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0"
-            result="cG"
-          />
+        {/* 4. ROUNDED CARD OPTICAL LENS (OTK Calculator Panels) */}
+        <filter id="apple-lg-card" x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">
+          <feImage href={cardMap} preserveAspectRatio="none" result="cardLens" />
 
-          <feDisplacementMap
-            in="SourceGraphic"
-            in2="cardMap"
-            scale="20"
-            xChannelSelector="R"
-            yChannelSelector="G"
-            result="cDispB"
-          />
-          <feColorMatrix
-            in="cDispB"
-            type="matrix"
-            values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"
-            result="cB"
-          />
+          <feDisplacementMap in="SourceGraphic" in2="cardLens" scale="28" xChannelSelector="R" yChannelSelector="G" result="cR0" />
+          <feColorMatrix in="cR0" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="cR" />
+
+          <feDisplacementMap in="SourceGraphic" in2="cardLens" scale="24" xChannelSelector="R" yChannelSelector="G" result="cG0" />
+          <feColorMatrix in="cG0" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="cG" />
+
+          <feDisplacementMap in="SourceGraphic" in2="cardLens" scale="20" xChannelSelector="R" yChannelSelector="G" result="cB0" />
+          <feColorMatrix in="cB0" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="cB" />
 
           <feBlend in="cR" in2="cG" mode="screen" result="cRG" />
           <feBlend in="cRG" in2="cB" mode="screen" result="cRGB" />
-          <feGaussianBlur in="cRGB" stdDeviation="1.2" />
+          <feGaussianBlur in="cRGB" stdDeviation="1.0" />
         </filter>
       </defs>
     </svg>

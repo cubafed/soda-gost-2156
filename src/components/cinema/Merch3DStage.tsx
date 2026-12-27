@@ -5,42 +5,42 @@ import { soundEngine } from '../../utils/soundEngine';
 
 export type MerchModelId = 'hoodie' | 'mug' | 'tin' | 'tote';
 
-const TOTAL_FRAMES = 24;
+const TOTAL_FRAMES = 60;
 
-// Photorealistic Blender 5.3.1 Cycles Metal GPU 360° Turntable Sequences + Macro Detail Focus Points
+// Photorealistic Blender 5.3.1 Cycles Metal GPU 60-Frame 360° Turntable Sequences + Macro Detail Focus Points
 const MERCH_CYCLES_CFG: Record<
   MerchModelId,
   {
     seqPrefix: string;
     detailLabel: string;
-    detailFrame: number; // 0..23 best hero angle for macro inspection
+    detailFrame: number; // 0..59 best hero angle for macro inspection
     detailOrigin: string; // CSS transform-origin for silky hardware-accelerated macro zoom
     detailScale: number;
   }
 > = {
   hoodie: {
-    seqPrefix: '/seq/merch_hoodie_24/frame_',
+    seqPrefix: '/seq/merch_hoodie_60/frame_',
     detailLabel: 'Приблизить вышивку',
     detailFrame: 0,
     detailOrigin: '56% 42%',
     detailScale: 2.35,
   },
   mug: {
-    seqPrefix: '/seq/merch_mug_24/frame_',
+    seqPrefix: '/seq/merch_mug_60/frame_',
     detailLabel: 'Приблизить мерник и ложку',
     detailFrame: 0,
     detailOrigin: '45% 48%',
     detailScale: 2.05,
   },
   tin: {
-    seqPrefix: '/seq/merch_tin_24/frame_',
+    seqPrefix: '/seq/merch_tin_60/frame_',
     detailLabel: 'Приблизить пачку и тиснение',
     detailFrame: 0,
     detailOrigin: '44% 38%',
     detailScale: 2.1,
   },
   tote: {
-    seqPrefix: '/seq/merch_tote_24/frame_',
+    seqPrefix: '/seq/merch_tote_60/frame_',
     detailLabel: 'Приблизить пачку и ярлык',
     detailFrame: 0,
     detailOrigin: '48% 46%',
@@ -129,10 +129,13 @@ export const Merch3DStage: React.FC<Merch3DStageProps> = ({ activeId }) => {
       }
     };
 
-    // Load frame 1 immediately, then odd/even waves so 360° feels instant
+    // Load frame 1 immediately, then stride-4 waves so 360° spins smoothly within milliseconds
     loadOne(0).then(() => {
-      for (let i = 1; i < TOTAL_FRAMES; i += 2) loadOne(i);
-      for (let i = 2; i < TOTAL_FRAMES; i += 2) loadOne(i);
+      for (let stride = 0; stride < 4; stride++) {
+        for (let i = stride; i < TOTAL_FRAMES; i += 4) {
+          if (i !== 0) loadOne(i);
+        }
+      }
     });
 
     return () => {
@@ -151,7 +154,7 @@ export const Merch3DStage: React.FC<Merch3DStageProps> = ({ activeId }) => {
     let lastDrawnKey = '';
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const w = container.clientWidth;
       const h = Math.max(1, container.clientHeight);
       canvas.width = Math.round(w * dpr);
@@ -173,10 +176,10 @@ export const Merch3DStage: React.FC<Merch3DStageProps> = ({ activeId }) => {
       if (!isDraggingRef.current) return;
       const dx = e.clientX - prevX;
       prevX = e.clientX;
-      // 1 full horizontal drag across ~420px = full 360° (24 frames)
-      const deltaFrames = -(dx / 420) * TOTAL_FRAMES;
+      // 1 full horizontal drag across ~380px = silky 360° across all 60 angles
+      const deltaFrames = -(dx / 380) * TOTAL_FRAMES;
       frameFloatRef.current += deltaFrames;
-      velocityRef.current = deltaFrames * 0.45;
+      velocityRef.current = deltaFrames * 0.35;
     };
     const onUp = () => {
       isDraggingRef.current = false;
@@ -225,9 +228,9 @@ export const Merch3DStage: React.FC<Merch3DStageProps> = ({ activeId }) => {
             targetFrameRef.current = null;
           }
         } else if (!macroZoomRef.current) {
-          // Silky idle 360° studio turntable spin + inertia decay
-          frameFloatRef.current += 0.042 + velocityRef.current;
-          velocityRef.current *= 0.92;
+          // Silky smooth 60-angle studio turntable spin + inertia decay
+          frameFloatRef.current += 0.16 + velocityRef.current;
+          velocityRef.current *= 0.91;
         }
       }
 
@@ -323,7 +326,7 @@ export const Merch3DStage: React.FC<Merch3DStageProps> = ({ activeId }) => {
       style={{
         position: 'relative',
         width: '100%',
-        aspectRatio: '1.08 / 1',
+        aspectRatio: '1.04 / 1',
         maxHeight: 'min(66vh, 580px)',
         minHeight: 440,
         borderRadius: 24,
@@ -366,20 +369,27 @@ export const Merch3DStage: React.FC<Merch3DStageProps> = ({ activeId }) => {
         </div>
       )}
 
-      {/* Top-Left Subtle Drag Indicator */}
+      {/* Top-Left High-Contrast Frosted Pill Drag Indicator (Never disappears over white hoodie!) */}
       <div
         className="t-mono"
         style={{
           position: 'absolute',
-          left: 16,
+          left: 14,
           top: 14,
           display: 'inline-flex',
           alignItems: 'center',
           gap: 7,
           fontSize: 10,
-          letterSpacing: '0.1em',
-          color: 'rgba(244,239,228,0.62)',
+          letterSpacing: '0.08em',
+          color: 'rgba(244,239,228,0.88)',
+          background: 'rgba(10, 9, 8, 0.66)',
+          backdropFilter: 'blur(8px)',
+          WebkitBackdropFilter: 'blur(8px)',
+          border: '1px solid rgba(255,255,255,0.14)',
+          padding: '5px 11px',
+          borderRadius: 999,
           pointerEvents: 'none',
+          zIndex: 5,
         }}
       >
         <RotateCw size={11} color="#F5C518" />
